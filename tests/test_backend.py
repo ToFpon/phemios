@@ -84,6 +84,17 @@ class ProbeTest(Base):
         finally:
             os.environ["PATH"] = old
 
+    def test_scheme(self):
+        self.assertEqual(ytdlp.from_scheme(
+            "phemios://download?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dabc%26t%3D5"),
+            "https://www.youtube.com/watch?v=abc&t=5")
+        self.assertEqual(ytdlp.from_scheme("phemios:https://x.test/v"), "https://x.test/v")
+        for bad in ("phemios://download?url=file%3A%2F%2F%2Fetc%2Fpasswd", "phemios://download", "https://x.test",
+                    "phemios://download?url=javascript%3Aalert(1)"):
+            self.assertEqual(ytdlp.from_scheme(bad), "", bad)
+        b = ytdlp.bookmarklet()
+        self.assertTrue(b.startswith("javascript:") and "phemios://download?url=" in b and "encodeURIComponent" in b)
+
     def test_url(self):
         self.assertTrue(ytdlp.looks_like_url(" https://www.youtube.com/watch?v=abc "))
         self.assertFalse(ytdlp.looks_like_url("bonjour"))

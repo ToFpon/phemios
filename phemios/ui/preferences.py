@@ -7,13 +7,32 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from .. import features  # noqa: E402
 from ..backend import ytdlp  # noqa: E402
 from ..i18n import LANGUAGE_NAMES, tr  # noqa: E402
 from ..settings import settings  # noqa: E402
 from .common import combo_row, shown  # noqa: E402
+
+def bookmark_content(title: str) -> Gdk.ContentProvider:
+    """Ce que reçoit la barre des favoris : l'adresse javascript: et son titre, dans les formats que lisent Firefox
+    (text/x-moz-url, UTF-16) et Chromium (_NETSCAPE_URL, text/uri-list)."""
+    url = ytdlp.bookmarklet()
+    providers = [
+        Gdk.ContentProvider.new_for_bytes("text/x-moz-url", GLib.Bytes.new(f"{url}\n{title}".encode("utf-16-le"))),
+        Gdk.ContentProvider.new_for_bytes("_NETSCAPE_URL", GLib.Bytes.new(f"{url}\n{title}".encode())),
+        Gdk.ContentProvider.new_for_bytes("text/uri-list", GLib.Bytes.new(f"{url}\r\n".encode())),
+        Gdk.ContentProvider.new_for_bytes("text/plain;charset=utf-8", GLib.Bytes.new(url.encode())),
+    ]
+    return Gdk.ContentProvider.new_union(providers)
+
+
+def toast_in(prefs: Adw.PreferencesWindow, text: str):
+    t = Adw.Toast.new(text)
+    t.set_use_markup(False)
+    prefs.add_toast(t)
+
 
 BROWSERS = ("", "firefox", "chromium", "chrome", "brave", "vivaldi", "opera", "edge")
 
@@ -34,11 +53,12 @@ def _choice(title: str, key: str, labels: list[str], values: list, subtitle: str
 
 class PreferencesWindow(Adw.PreferencesWindow):
     def __init__(self, parent=None):
-        super().__init__(title=tr("Préférences"), search_enabled=False, default_width=640, default_height=620,
+        super().__init__(title=tr("Préférences"), search_enabled=False, default_width=760, default_height=620,
                          transient_for=parent)
         self.parent_window = parent
         self.add(self._general())
         self.add(self._ytdlp())
+        self.add(self._browser())
         self.add(self._features())
 
     def _general(self) -> Adw.PreferencesPage:
@@ -150,6 +170,54 @@ class PreferencesWindow(Adw.PreferencesWindow):
             self.update_button.set_sensitive(True)
             self._refresh()
         app.update_tools(self, done=done)
+
+    def _browser(self) -> Adw.PreferencesPage:
+        """Favori « Télécharger avec Phémios » (bookmarklet) : sans extension ni boutique (choix de Tof)."""
+        page = Adw.PreferencesPage(title=tr("Navigateur"), icon_name="web-browser-symbolic", name="browser")
+        group = Adw.PreferencesGroup(
+            title=tr("Télécharger depuis le navigateur"),
+            description=tr("1. Affichez la barre des favoris de votre navigateur (Ctrl+Maj+B).\n"
+                           "2. Glissez-y le bouton ci-dessous.\n"
+                           "3. Sur la page d'une vidéo ou d'une musique, cliquez ce favori : la première fois, "
+                           "autorisez le navigateur à ouvrir Phémios (cochez « toujours »)."))
+        box = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, margin_top=6, margin_bottom=6)
+        self.bookmark = Gtk.Button(css_classes=["pill", "suggested-action"],
+                                   tooltip_text=tr("Glissez ce bouton dans la barre des favoris"))
+        content = Gtk.Box(spacing=8)
+        content.append(Gtk.Image(icon_name="io.github.phemios.Phemios-symbolic"))
+        content.append(Gtk.Label(label=tr("Télécharger avec Phémios")))
+        self.bookmark.set_child(content)
+        self.bookmark.connect("clicked", lambda b: toast_in(self, tr("Glissez-le dans la barre des favoris de "
+                                                                      "votre navigateur")))
+        drag = Gtk.DragSource(actions=Gdk.DragAction.COPY | Gdk.DragAction.LINK)
+        drag.connect("prepare", lambda *_: bookmark_content(tr("Télécharger avec Phémios")))
+        self.bookmark.add_controller(drag)
+        box.append(self.bookmark)
+        group.add(box)
+        page.add(group)
+        group = Adw.PreferencesGroup()                 # lignes et widgets dans un même groupe : lignes d'abord
+        code = Adw.ActionRow(subtitle_selectable=True)
+        code.set_use_markup(False)
+        code.set_title(tr("Ou créez le favori vous-même, avec ce code comme adresse"))
+        code.set_subtitle(ytdlp.bookmarklet())
+        copy = Gtk.Button(icon_name="edit-copy-symbolic", valign=Gtk.Align.CENTER, css_classes=["flat"],
+                          tooltip_text=tr("Copier"))
+        copy.connect("clicked", lambda b: (b.get_clipboard().set(ytdlp.bookmarklet()),
+                                           b.set_icon_name("object-select-symbolic")))
+        code.add_suffix(copy)
+        group.add(code)
+        page.add(group)
+        if Gio.AppInfo.get_default_for_uri_scheme(ytdlp.SCHEME) is None:
+            warn = Adw.PreferencesGroup()
+            row = Adw.ActionRow()
+            row.set_use_markup(False)
+            row.set_title(tr("Phémios n'est pas installé"))
+            row.set_subtitle(tr("Le favori ouvre Phémios par des liens « phemios:// », que seul le paquet installé "
+                                "déclare (lancé depuis les sources, le navigateur ne le trouvera pas)"))
+            row.add_prefix(Gtk.Image(icon_name="dialog-warning-symbolic"))
+            warn.add(row)
+            page.add(warn)
+        return page
 
     def _features(self) -> Adw.PreferencesPage:
         page = Adw.PreferencesPage(title=tr("Fonctionnalités"), icon_name="application-x-addon-symbolic",

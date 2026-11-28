@@ -69,7 +69,8 @@ class PhemiosApp(Adw.Application):
     def do_open(self, files, n_files, hint):
         self.do_activate()
         for f in files:
-            uri = f.get_uri()
+            uri = f.get_uri() or ""
+            uri = ytdlp.from_scheme(uri) or uri             # favori « Télécharger avec Phémios » (phemios://)
             if uri and ytdlp.looks_like_url(uri):
                 self.window.url_row.set_text(uri)
                 self.window.analyse()

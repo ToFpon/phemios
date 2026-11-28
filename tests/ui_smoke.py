@@ -236,6 +236,30 @@ def coller_glisser(win):
 
 
 @step
+def favori_du_navigateur(win):
+    from gi.repository import Gio
+    uri = "phemios://download?url=" + GLib.uri_escape_string("https://example.test/watch?v=mer", None, False)
+    app.do_open([Gio.File.new_for_uri(uri)], 1, "")
+    yield Wait(5, until=lambda: win.card.get_visible())
+    check(win.url_row.get_text() == "https://example.test/watch?v=mer" and win.card_title.get_label()
+          == "La mer vineuse", "lien phemios:// (favori du navigateur) : page analysée")
+    win.forget_info()
+    win.url_row.set_text("")
+    app.do_open([Gio.File.new_for_uri("phemios://download?url=file%3A%2F%2F%2Fetc%2Fpasswd")], 1, "")
+    yield Wait(0.5)
+    check(win.url_row.get_text() == "" and not win.card.get_visible(), "phemios:// vers autre chose que http(s) : ignoré")
+    from phemios.ui.preferences import PreferencesWindow, bookmark_content
+    p = PreferencesWindow(win)
+    p.set_visible_page_name("browser")
+    p.present()
+    yield Wait(0.5)
+    formats = bookmark_content("x").ref_formats().get_mime_types()
+    check({"text/x-moz-url", "_NETSCAPE_URL", "text/uri-list"} <= set(formats),
+          "bouton à glisser : formats de Firefox et de Chromium")
+    p.close()
+
+
+@step
 def sans_ytdlp(win):
     old_env, old_path = os.environ.pop("PHEMIOS_YTDLP"), os.environ["PATH"]
     os.environ["PATH"] = TMP

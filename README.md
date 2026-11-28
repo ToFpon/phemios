@@ -10,6 +10,8 @@ music. Built on [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 - **Video** up to 4K, with subtitles in your language, or **audio only** in MP3, M4A or Opus, with tags and cover.
 - **Playlists** downloaded item by item into their own folder.
 - **Download queue** with progress, pause, cancel and retry; finished files never overwrite yours (“Title (2).mp4”).
+- **From the browser**, without any extension: drag the “Download with Phémios” button (Preferences → Browser)
+  onto the bookmarks bar, then click it on any video page. Works in Firefox (deb or snap), Chrome, Chromium, Brave…
 - **yt-dlp kept up to date**: websites change often and an old yt-dlp stops working. Phémios can keep its own copy
   (official release, checksum verified) in your home folder, without administrator rights, plus **deno**, the
   JavaScript engine YouTube now needs. The system's yt-dlp is never touched.
@@ -51,13 +53,16 @@ ou seulement la musique. Avec [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 - **Listes de lecture** téléchargées élément par élément, dans leur propre dossier.
 - **File de téléchargements** avec progression, pause, annulation et nouvel essai ; un fichier fini n'écrase jamais
   les vôtres (« Titre (2).mp4 »).
+- **Depuis le navigateur**, sans extension : glissez le bouton « Télécharger avec Phémios » (Préférences →
+  Navigateur) dans la barre des favoris, puis cliquez-le sur la page d'une vidéo. Firefox (deb ou snap), Chrome,
+  Chromium, Brave…
 - **yt-dlp tenu à jour** : les sites changent souvent et un vieux yt-dlp ne marche plus. Phémios peut garder sa propre
   copie (version officielle, empreinte vérifiée) dans votre dossier personnel, sans droits d'administrateur, avec
   **deno**, le moteur JavaScript que YouTube demande désormais. Le yt-dlp du système n'est jamais touché.
 
-| Audio seul | yt-dlp |
+| Audio seul | Depuis le navigateur |
 |---|---|
-| ![Audio seul](docs/captures/audio.png) | ![yt-dlp](docs/captures/yt-dlp.png) |
+| ![Audio seul](docs/captures/audio.png) | ![Navigateur](docs/captures/navigateur.png) |
 
 ```sh
 sudo add-apt-repository ppa:nourpon/phemios

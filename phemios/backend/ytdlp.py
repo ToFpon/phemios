@@ -195,6 +195,33 @@ def probe(url: str, cookies: str = "") -> Info:
     return parse_probe(r.stdout, url)
 
 
+SCHEME = "phemios"
+
+
+def bookmarklet() -> str:
+    """Favori « Télécharger avec Phémios » : ouvre phemios://download?url=<page affichée> (le navigateur demande la
+    première fois d'ouvrir Phémios). Sans extension ni boutique : marche dans tous les navigateurs, snap et Flatpak
+    compris."""
+    return ("javascript:(function(){location.href='" + SCHEME + "://download?url='"
+            "+encodeURIComponent(location.href);})();")
+
+
+def from_scheme(uri: str) -> str:
+    """Adresse à télécharger d'un lien phemios://download?url=… (ou phemios:https://…) ; "" si ce n'en est pas un
+    ou si l'adresse n'est pas en http(s)."""
+    from urllib.parse import parse_qs, unquote, urlsplit
+    uri = (uri or "").strip()
+    if not uri.lower().startswith(SCHEME + ":"):
+        return ""
+    rest = uri[len(SCHEME) + 1:]
+    if rest.startswith("//"):
+        parts = urlsplit(uri)
+        url = (parse_qs(parts.query).get("url") or [""])[0]
+    else:
+        url = unquote(rest)
+    return url if looks_like_url(url) else ""
+
+
 def looks_like_url(text: str) -> bool:
     text = text.strip()
     return bool(re.match(r"^https?://\S+$", text)) and len(text) < 4096

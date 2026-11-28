@@ -47,6 +47,13 @@ dialogues, tests, paquet ; reprise d'Éos). Idée de Tof (demandée d'abord dans
   os.replace, version relue), `install_deno` (zip officiel + .sha256sum, x86_64 / aarch64), `latest_tag` (redirection
   de « releases/latest »). urllib avec User-Agent. Dans le bac à sable, le proxy refuse urllib vers github.com (curl
   passe) : testé avec un faux serveur local (`UpdaterTest`).
+- Depuis le navigateur (choix de Tof : SANS extension ni boutique) : favori « Télécharger avec Phémios »
+  (bookmarklet, `ytdlp.bookmarklet`) qui ouvre `phemios://download?url=<page>` ; le .desktop déclare
+  `MimeType=x-scheme-handler/phemios` (paquet installé seulement : lancé des sources, le navigateur ne trouve rien —
+  dit dans la page), `app.do_open` → `ytdlp.from_scheme` (http(s) seulement) → analyse. Préférences → Navigateur :
+  bouton à glisser dans la barre des favoris (`bookmark_content` : text/x-moz-url en UTF-16 pour Firefox,
+  _NETSCAPE_URL et text/uri-list pour Chromium) + code à copier. Vérifié ici : le paquet installé est bien le
+  gestionnaire de `phemios` (Gio.AppInfo.get_default_for_uri_scheme).
 - `app.py` : file, notifications (fenêtre pas au premier plan), inhibition de la veille, `update_tools` (yt-dlp puis
   deno s'il n'y a aucun moteur), mise à jour hebdomadaire de NOTRE copie seulement (`auto_update`), question à la
   fermeture pendant un téléchargement.
@@ -72,8 +79,9 @@ bot »). `tests/demo.py` : session jetable ; captures avec `home="/home/tof"` et
 
 Captures : `LANGUAGE=fr xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png [--dark]
 [--size=LxH] [--card=video|audio|playlist] [--queue] [--prefs=general|ytdlp|features]` (vider /home/tof/Vidéos…
-entre deux). README : `docs/captures/` en français (fiche, sombre = file, audio, yt-dlp, fonctionnalites) ; site :
-`site/img/` en anglais, sombre sauf light.png (dark, queue, light, playlist, ytdlp, features).
+entre deux). README : `docs/captures/` en français (fiche, sombre = file, audio, navigateur, yt-dlp, fonctionnalites ;
+préférences en 760 de large : quatre onglets) ; site : `site/img/` en anglais, sombre sauf light.png (dark, queue,
+light, playlist, browser, ytdlp, features).
 
 ## Publication (comme Éos)
 
@@ -89,3 +97,4 @@ Argos doré, Éos aurore) ; version dans la pastille et l'accroche ; aucune lign
 
 1. FAIT et publié en 0.1.0 (validé par Tof) : lien, vidéo / audio, listes de lecture,
    sous-titres, file, mise à jour de yt-dlp + deno, traductions, paquet, site.
+2. FAIT (pour la 0.2.0, à publier sur « on publie ») : favori « Télécharger avec Phémios » (phemios://).

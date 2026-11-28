@@ -13,3 +13,4 @@ Terminal=false
 Categories=GTK;GNOME;Network;FileTransfer;
 Keywords=youtube;yt-dlp;download;video;audio;music;mp3;télécharger;herunterladen;
 StartupNotify=true
+MimeType=x-scheme-handler/phemios;
