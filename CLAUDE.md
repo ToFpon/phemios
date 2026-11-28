@@ -78,7 +78,7 @@ entre deux). README : `docs/captures/` en français (fiche, sombre = file, audio
 ## Publication (comme Éos)
 
 Paquet, commande et module : `phemios` (nom libre chez Debian sid et Ubuntu noble, vérifié le 28/11/2026). PPA
-`ppa:nourpon/phemios` (à créer par Tof sur Launchpad) : `tools/ppa.sh` chez Tof (noble puis resolute, puis le site
+`ppa:nourpon/phemios` (créé par Tof) : `tools/ppa.sh` chez Tof (noble puis resolute, puis le site
 par `tools/site.sh`, dossier Phemios des pages perso Free). Nouvelle version : version dans `phemios/__init__.py`,
 `debian/phemios.1`, `<release>` de la fiche AppStream, entrée de `debian/changelog` (« X~noble1 », date RÉELLE —
 `date -R`), commit « Version X » sur main. Depends : ffmpeg ; Recommends : yt-dlp, python3-mutagen. Site : tons
@@ -87,5 +87,5 @@ Argos doré, Éos aurore) ; version dans la pastille et l'accroche ; aucune lign
 
 ## Feuille de route
 
-1. FAIT (0.1.0, à essayer chez Tof, à publier sur « on publie ») : lien, vidéo / audio, listes de lecture,
+1. FAIT et publié en 0.1.0 (validé par Tof) : lien, vidéo / audio, listes de lecture,
    sous-titres, file, mise à jour de yt-dlp + deno, traductions, paquet, site.

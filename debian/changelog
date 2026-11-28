@@ -5,4 +5,4 @@ phemios (0.1.0~noble1) noble; urgency=medium
     pause, annulation et nouvel essai ; yt-dlp tenu à jour par Phémios
     (avec deno, le moteur JavaScript que YouTube demande).
 
- -- Tof <nourpon@gmail.com>  Sat, 28 Nov 2026 17:50:30 +0000
+ -- Tof <nourpon@gmail.com>  Sat, 28 Nov 2026 18:01:33 +0000
