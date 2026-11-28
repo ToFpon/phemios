@@ -28,6 +28,7 @@
       <li>Video up to 4K, or audio only in MP3, M4A or Opus, with tags and cover</li>
       <li>Subtitles in your language, playlists in their own folder</li>
       <li>Download queue with progress, pause, cancel and retry</li>
+      <li>A bookmark to download from any browser, without an extension</li>
       <li>Keeps its own copy of yt-dlp up to date, without administrator rights</li>
     </ul>
     <ul xml:lang="fr">
@@ -35,6 +36,7 @@
       <li>Vidéo jusqu'en 4K, ou audio seul en MP3, M4A ou Opus, avec étiquettes et pochette</li>
       <li>Sous-titres dans votre langue, listes de lecture dans leur dossier</li>
       <li>File de téléchargements avec progression, pause, annulation et nouvel essai</li>
+      <li>Un favori pour télécharger depuis n'importe quel navigateur, sans extension</li>
       <li>Garde sa propre copie de yt-dlp à jour, sans droits d'administrateur</li>
     </ul>
     <ul xml:lang="de">
@@ -42,6 +44,7 @@
       <li>Video bis 4K oder nur Audio als MP3, M4A oder Opus, mit Tags und Cover</li>
       <li>Untertitel in Ihrer Sprache, Wiedergabelisten in eigenem Ordner</li>
       <li>Download-Warteschlange mit Fortschritt, Pause, Abbruch und neuem Versuch</li>
+      <li>Ein Lesezeichen zum Herunterladen aus jedem Browser, ohne Erweiterung</li>
       <li>Hält die eigene Kopie von yt-dlp aktuell, ohne Administratorrechte</li>
     </ul>
   </description>
@@ -67,6 +70,13 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.0" date="2026-11-28">
+      <description>
+        <ul>
+          <li>Download from the browser without any extension: a “Download with Phémios” bookmark (Preferences → Browser) opens the page in Phémios</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-11-28">
       <description>
         <ul>

@@ -1,3 +1,11 @@
+phemios (0.2.0~noble1) noble; urgency=medium
+
+  * Télécharger depuis le navigateur sans extension : favori
+    « Télécharger avec Phémios » (Préférences → Navigateur) qui ouvre la
+    page dans Phémios par un lien phemios://.
+
+ -- Tof <nourpon@gmail.com>  Sat, 28 Nov 2026 22:56:52 +0000
+
 phemios (0.1.0~noble1) noble; urgency=medium
 
   * Première version : vidéo (jusqu'en 4K, sous-titres) ou audio seul
