@@ -1,0 +1,25 @@
+.TH PHEMIOS 1 "November 2026" "Phémios 0.1.0" "User Commands"
+.SH NAME
+phemios \- download audio and video from websites (Phémios)
+.SH SYNOPSIS
+.B phemios
+[\fIURL\fR]
+.SH DESCRIPTION
+Phémios downloads videos, music and playlists from YouTube, PeerTube, Vimeo,
+SoundCloud, Bandcamp and hundreds of other websites, with yt-dlp, in a GTK4 window:
+video up to 4K with subtitles, or audio only in MP3, M4A or Opus. Given a URL, it
+analyses it right away. If Phémios is already running, its window is shown.
+.SH OPTIONS
+.TP
+.B \-\-version
+Show the version.
+.SH FILES
+.TP
+.I ~/.local/share/phemios/bin/
+Phémios's own copies of yt-dlp and deno (Preferences, yt-dlp, Update).
+.TP
+.I ~/.config/phemios/settings.json
+Preferences.
+.SH SEE ALSO
+.BR yt-dlp (1),
+https://github.com/ToFpon/Phemios

@@ -1,0 +1,342 @@
+"""Interface de Phémios avec un faux yt-dlp (tests/fake_ytdlp.py). Doit finir par « Aucune erreur. »
+
+    xvfb-run -a python3.12 tests/ui_smoke.py
+    LANGUAGE=en xvfb-run -a python3.12 tests/ui_smoke.py
+"""
+
+import json
+import os
+import shutil
+import sys
+import threading
+import time
+import traceback
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import demo  # noqa: E402
+
+TMP = demo.make()
+
+import gi  # noqa: E402
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
+
+from phemios import features  # noqa: E402
+from phemios.app import PhemiosApp  # noqa: E402
+from phemios.backend import jobs as jb, ytdlp  # noqa: E402
+from phemios.settings import settings  # noqa: E402
+from phemios.ui import window as uiw  # noqa: E402
+
+VIDEOS, MUSIC = settings["video_dir"], settings["audio_dir"]
+notified = []
+errors: list = []
+app = PhemiosApp()
+app.send_notification = lambda nid, n: notified.append(nid)        # pas de serveur de notifications sous Xvfb
+steps = []
+last_toast = []
+_orig_toast = uiw.toast
+
+
+def _spy_toast(widget, text, button="", callback=None, timeout=4):
+    last_toast.append(text)
+    _orig_toast(widget, text, button, callback, timeout)
+
+
+uiw.toast = _spy_toast
+alerts = []
+_orig_alert = uiw.alert
+
+
+def _spy_alert(parent, heading, body="", **kw):
+    alerts.append((heading, body))
+    return _orig_alert(parent, heading, body, **kw)
+
+
+uiw.alert = _spy_alert
+
+
+def step(fn):
+    steps.append(fn)
+    return fn
+
+
+class Wait:
+    def __init__(self, seconds=0.3, until=None):
+        self.seconds, self.until = seconds, until
+
+
+def check(cond, msg):
+    if cond:
+        print("✓", msg)
+    else:
+        errors.append("ÉCHEC : " + msg)
+        print("✗", msg)
+
+
+def calls():
+    with open(os.environ["FAKE_YTDLP_LOG"], encoding="utf-8") as fh:
+        return [json.loads(ln) for ln in fh]
+
+
+CRITICALS = []
+_err_r, _err_w = os.pipe()
+_err_orig = os.dup(2)
+os.dup2(_err_w, 2)
+
+
+def _tee():
+    with os.fdopen(_err_r, "rb", 0) as f:
+        for line in iter(f.readline, b""):
+            os.write(_err_orig, line)
+            if (b"-CRITICAL **" in line or b"-WARNING **" in line) and b"a11y" not in line:
+                CRITICALS.append(line.decode("utf-8", "replace").strip())
+
+
+threading.Thread(target=_tee, daemon=True).start()
+
+
+@step
+def accueil(win):
+    check(win.empty.get_visible() and not win.card.get_visible() and not win.queue_group.get_visible(),
+          "accueil : « Collez un lien »")
+    check(not win.banner.get_revealed() or not ytdlp.js_runtime()[0], "bandeau seulement s'il manque quelque chose")
+    win.url_row.set_text("bonjour")
+    check(not win.go_button.get_sensitive(), "pas un lien : « Analyser » grisé")
+    yield Wait(0.1)
+
+
+@step
+def analyser_video(win):
+    win.url_row.set_text("https://example.test/watch?v=aurore")
+    check(win.go_button.get_sensitive(), "lien : « Analyser » actif")
+    win.analyse()
+    yield Wait(5, until=lambda: win.card.get_visible())
+    check(win.card.get_visible() and win.card_title.get_label() == "L'aurore aux doigts de rose",
+          "analyse : fiche avec le titre")
+    check("Aède d'Ithaque" in win.card_sub.get_label(), "fiche : chaîne et durée")
+    check(win.empty.get_visible() is False, "accueil caché")
+    win.video_toggle.set_active(True)
+    yield Wait(0.1)
+    check(win.quality_row.get_visible() and not win.format_row.get_visible(), "vidéo : qualité, pas de format audio")
+    check(win.dest_row.get_subtitle() == VIDEOS, "vidéo : dossier Vidéos")
+    win.audio_toggle.set_active(True)
+    yield Wait(0.1)
+    check(win.format_row.get_visible() and not win.quality_row.get_visible() and not win.subs_row.get_visible(),
+          "audio seul : format, pas de qualité ni de sous-titres")
+    check(win.dest_row.get_subtitle() == MUSIC and settings["kind"] == "audio", "audio : dossier Musique, retenu")
+    win.download()
+    yield Wait(8, until=lambda: app.queue.jobs and app.queue.jobs[-1].state == jb.DONE)
+    job = app.queue.jobs[-1]
+    check(job.state == jb.DONE and os.listdir(MUSIC) == ["L'aurore aux doigts de rose.mp3"],
+          f"téléchargé en MP3 dans Musique : {os.listdir(MUSIC)}")
+    check(not win.card.get_visible() and win.url_row.get_text() == "", "fiche refermée, champ vidé")
+    row = win.rows[job.id]
+    check(row.open.get_visible() and row.folder.get_visible() and row.remove.get_visible()
+          and not row.cancel.get_visible(), "ligne finie : Ouvrir, Afficher dans le dossier, Retirer")
+    check(win.clear_button.get_visible(), "« Retirer les terminés » proposé")
+
+
+@step
+def liste_de_lecture(win):
+    win.url_row.set_text("https://example.test/playlist")
+    win.analyse()
+    yield Wait(5, until=lambda: win.card.get_visible())
+    check("3" in win.card_sub.get_label() and "3" in win.download_button.get_label(),
+          "liste de lecture : 3 éléments")
+    win.video_toggle.set_active(True)
+    settings["parallel"] = 1
+    yield Wait(0.1)
+    check(win.dest_row.get_subtitle().endswith("Chants de l'Odyssée"), "dossier de la liste dans Vidéos")
+    n0 = len(app.queue.jobs)
+    win.download()
+    yield Wait(0.3)
+    running = [j for j in app.queue.jobs[n0:] if j.state in jb.ACTIVE]
+    check(len(app.queue.jobs) - n0 == 3 and len(running) <= 1, "3 téléchargements, un à la fois (réglage)")
+    yield Wait(15, until=lambda: all(j.state == jb.DONE for j in app.queue.jobs[n0:]))
+    folder = os.path.join(VIDEOS, "Chants de l'Odyssée")
+    check(sorted(os.listdir(folder)) == ["L'aurore aux doigts de rose.mp4", "La mer vineuse.mp4",
+                                         "Le chant de Phémios.mp4"], "vidéos rangées, sans fichiers intermédiaires")
+    args = calls()[-1]
+    check("--ignore-config" in args and "-x" not in args, "yt-dlp lancé sans la config de l'utilisateur")
+    settings["parallel"] = 2
+
+
+@step
+def pause_annuler(win):
+    win.url_row.set_text("https://example.test/watch?v=slow")
+    win.analyse()
+    yield Wait(5, until=lambda: win.card.get_visible())
+    win.download()
+    yield Wait(6, until=lambda: app.queue.jobs[-1].progress.downloaded > 0)
+    job = app.queue.jobs[-1]
+    row = win.rows[job.id]
+    row.pause.emit("clicked")
+    yield Wait(0.4)
+    check(job.state == jb.PAUSED and "pause" in row.status.get_label().lower() or job.state == jb.PAUSED,
+          "pause : en pause")
+    row.pause.emit("clicked")
+    yield Wait(0.3)
+    check(job.state in (jb.RUNNING, jb.PROCESSING), "reprise")
+    row.cancel.emit("clicked")
+    yield Wait(8, until=lambda: job.state == jb.CANCELLED)
+    check(job.state == jb.CANCELLED and row.retry.get_visible(), "annulé : « Réessayer » proposé")
+    check(not [f for f in os.listdir(VIDEOS) if f.startswith(".phemios-")], "rien de laissé (dossier caché retiré)")
+
+
+@step
+def erreurs(win):
+    alerts.clear()
+    win.url_row.set_text("https://example.test/broken")
+    win.analyse()
+    yield Wait(5, until=lambda: alerts)
+    check(alerts and "pris en charge" in alerts[-1][1] or alerts and "supported" in alerts[-1][1].lower()
+          or alerts and "unterstützt" in alerts[-1][1], f"lien refusé : message clair {alerts[-1:]}")
+    for w in Gtk.Window.list_toplevels():
+        if isinstance(w, Adw.MessageDialog):
+            w.close()
+    win.url_row.set_text("https://example.test/watch?v=fail")
+    win.analyse()
+    yield Wait(5, until=lambda: win.card.get_visible())
+    win.download()
+    yield Wait(8, until=lambda: app.queue.jobs[-1].state == jb.ERROR)
+    job = app.queue.jobs[-1]
+    row = win.rows[job.id]
+    check(job.state == jb.ERROR and "403" in row.status.get_label() and row.status.has_css_class("error"),
+          "échec en route : message de yt-dlp, en rouge")
+    check(f"job-{job.id}" in notified, "notification de l'échec (fenêtre pas au premier plan)")
+    n = len(app.queue.jobs)
+    row.retry.emit("clicked")
+    yield Wait(0.3)
+    check(len(app.queue.jobs) == n and app.queue.jobs[-1] is not job, "« Réessayer » : relancé")
+    yield Wait(8, until=lambda: app.queue.jobs[-1].state in jb.FINISHED)
+    win.clear_finished()
+    yield Wait(0.2)
+    check(not app.queue.jobs and not win.rows and win.empty.get_visible(), "« Retirer les terminés » : liste vide")
+
+
+@step
+def coller_glisser(win):
+    win.get_clipboard().set("https://example.test/watch?v=chant")
+    yield Wait(0.2)
+    win._on_key(None, Gdk.KEY_v, 0, Gdk.ModifierType.CONTROL_MASK)
+    yield Wait(5, until=lambda: win.card.get_visible())
+    check(win.card_title.get_label() == "Le chant de Phémios", "Ctrl+V hors d'un champ : lien collé et analysé")
+    win._on_key(None, Gdk.KEY_Escape, 0, 0)
+    yield Wait(0.2)
+    check(not win.card.get_visible(), "Échap : fiche oubliée")
+    win._on_drop(None, "https://example.test/watch?v=mer\n", 0, 0)
+    yield Wait(5, until=lambda: win.card.get_visible())
+    check(win.card_title.get_label() == "La mer vineuse", "lien glissé : analysé")
+    win.forget_info()
+    check(win._on_drop(None, "pas un lien", 0, 0) is False, "texte glissé qui n'est pas un lien : refusé")
+
+
+@step
+def sans_ytdlp(win):
+    old_env, old_path = os.environ.pop("PHEMIOS_YTDLP"), os.environ["PATH"]
+    os.environ["PATH"] = TMP
+    win.sync_banner()
+    check(win.banner.get_revealed() and "yt-dlp" in win.banner.get_title(), "yt-dlp absent : bandeau « Installer »")
+    os.environ["PHEMIOS_YTDLP"], os.environ["PATH"] = old_env, old_path
+    win.sync_banner()
+    yield Wait(0.1)
+
+
+@step
+def fenetres(win):
+    from phemios.ui.preferences import PreferencesWindow
+    p = PreferencesWindow(win)
+    p.present()
+    yield Wait(1.0)
+    check(set(p.feature_rows) == {f.id for f in features.FEATURES}, "préférences : fonctionnalités")
+    check("2026.11.23" in p.version_row.get_subtitle(), "préférences : version de yt-dlp")
+    p.close()
+    win.activate_action("win.show-help-overlay", None)
+    yield Wait(0.5)
+    sw = [w for w in Gtk.Window.list_toplevels() if isinstance(w, Gtk.ShortcutsWindow) and w.get_visible()]
+    check(bool(sw), "F1 : raccourcis clavier")
+    for w in sw:
+        w.close()
+    app.activate_action("about", None)
+    yield Wait(0.5)
+    about = [w for w in Gtk.Window.list_toplevels() if isinstance(w, Adw.AboutWindow) and w.get_visible()]
+    check(bool(about), "À propos")
+    for w in about:
+        w.close()
+    # fermeture pendant un téléchargement : question
+    win.url_row.set_text("https://example.test/watch?v=slow")
+    win.analyse()
+    yield Wait(5, until=lambda: win.card.get_visible())
+    win.download()
+    yield Wait(0.5)
+    check(app.window_closing(win) is True, "fermer pendant un téléchargement : question")
+    for w in Gtk.Window.list_toplevels():
+        if isinstance(w, Adw.MessageDialog):
+            w.response("stop")
+    yield Wait(6, until=lambda: not app.queue.busy())
+    check(not app.queue.busy(), "« Arrêter et fermer » : téléchargements arrêtés")
+
+
+def run_all(win):
+    def driver():
+        for fn in steps:
+            gen = fn(win)
+            if gen is not None and hasattr(gen, "__next__"):
+                yield from gen
+            yield Wait(0.1)
+
+    it = driver()
+
+    def tick():
+        try:
+            w = next(it)
+        except StopIteration:
+            app._quitting = True
+            app.queue.cancel_all()
+            app.quit()
+            return False
+        except Exception:
+            errors.append(traceback.format_exc())
+            app._quitting = True
+            app.queue.cancel_all()
+            app.quit()
+            return False
+        end = time.time() + w.seconds
+
+        def waiting():
+            if w.until is None and time.time() < end or w.until is not None and not w.until() \
+                    and time.time() < end:
+                return True
+            GLib.idle_add(tick)
+            return False
+        GLib.timeout_add(20, waiting)
+        return False
+
+    GLib.idle_add(tick)
+    return False
+
+
+started = []
+
+
+def on_window(_a, w):
+    if not started:
+        started.append(w)
+        GLib.timeout_add(300, run_all, w)
+
+
+app.connect("window-added", on_window)
+app.run([sys.argv[0]])
+shutil.rmtree(TMP, ignore_errors=True)
+sys.stderr.flush()
+time.sleep(0.2)
+for line in CRITICALS:
+    errors.append("ÉCHEC : avertissement critique de GTK / GLib : " + line)
+if not started:
+    errors.append("ÉCHEC : la fenêtre ne s'est jamais ouverte (exception au démarrage ?)")
+print("\n".join(errors) if errors else "\nAucune erreur.")
+sys.exit(1 if errors else 0)

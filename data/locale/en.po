@@ -1,0 +1,477 @@
+# Phémios — en
+msgid ""
+msgstr ""
+"Project-Id-Version: Phemios\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: phemios/app.py:175
+msgid "Des téléchargements sont en cours"
+msgstr "Downloads Are Running"
+
+#: phemios/app.py:176
+msgid "Les fermer les arrête ; les fichiers commencés ne sont pas gardés."
+msgstr "Closing stops them; started files are not kept."
+
+#: phemios/app.py:202
+msgid "Moteur"
+msgstr "Engine"
+
+#: phemios/app.py:204
+msgid "Remerciements"
+msgstr "Thanks"
+
+#: phemios/app.py:206
+msgid "yt-dlp est un logiciel libre (Unlicense). Téléchargez seulement ce que vous avez le droit de garder."
+msgstr "yt-dlp is free software (Unlicense). Only download what you are allowed to keep."
+
+#: phemios/app.py:92
+msgid "Téléchargement terminé"
+msgstr "Download Finished"
+
+#: phemios/app.py:93
+msgid "Échec du téléchargement"
+msgstr "Download Failed"
+
+#: phemios/app.py:102
+msgid "Téléchargement en cours"
+msgstr "Download in progress"
+
+#: phemios/app.py:117
+msgid "Mise à jour de yt-dlp…"
+msgstr "Updating yt-dlp…"
+
+#: phemios/app.py:200
+msgid "Télécharger l'audio et la vidéo des sites"
+msgstr "Download audio and video from websites"
+
+#: phemios/app.py:137
+msgid "Mise à jour impossible"
+msgstr "Could Not Update"
+
+#: phemios/app.py:177
+msgid "Continuer"
+msgstr "Continue"
+
+#: phemios/app.py:177
+msgid "Arrêter et fermer"
+msgstr "Stop and Close"
+
+#: phemios/app.py:139
+msgid "yt-dlp {v} installé"
+msgstr "yt-dlp {v} installed"
+
+#: phemios/features.py:28
+msgid "Mettre yt-dlp à jour tout seul"
+msgstr "Update yt-dlp automatically"
+
+#: phemios/features.py:29
+msgid "Une fois par semaine, la copie de yt-dlp de Phémios est mise à jour (les sites changent souvent, une vieille version ne marche plus) ; celle du système n'est jamais touchée"
+msgstr "Once a week, Phémios's copy of yt-dlp is updated (websites change often, an old version stops working); the system's is never touched"
+
+#: phemios/features.py:32
+msgid "Prévenir à la fin"
+msgstr "Notify when done"
+
+#: phemios/features.py:33
+msgid "Une notification quand un téléchargement est fini ou a échoué"
+msgstr "A notification when a download is finished or failed"
+
+#: phemios/features.py:35
+msgid "Empêcher la mise en veille"
+msgstr "Prevent suspend"
+
+#: phemios/features.py:36
+msgid "L'ordinateur ne se met pas en veille pendant un téléchargement"
+msgstr "The computer does not suspend during a download"
+
+#: phemios/features.py:38
+msgid "Proposer le lien copié"
+msgstr "Offer the copied link"
+
+#: phemios/features.py:39
+msgid "À l'ouverture de la fenêtre, un lien copié dans le presse-papiers est proposé tout de suite"
+msgstr "When the window opens, a link copied to the clipboard is offered right away"
+
+#: phemios/format.py:9
+msgid "o"
+msgstr "B"
+
+#: phemios/format.py:9
+msgid "Ko"
+msgstr "kB"
+
+#: phemios/format.py:9
+msgid "Mo"
+msgstr "MB"
+
+#: phemios/format.py:9
+msgid "Go"
+msgstr "GB"
+
+#: phemios/format.py:9
+msgid "To"
+msgstr "TB"
+
+#: phemios/format.py:21
+msgid "{0}/s"
+msgstr "{0}/s"
+
+#: phemios/format.py:36
+msgid "{0} j {1} h"
+msgstr "{0} d {1} h"
+
+#: phemios/format.py:28
+msgid "{0} s"
+msgstr "{0} s"
+
+#: phemios/format.py:31
+msgid "{0} min"
+msgstr "{0} min"
+
+#: phemios/format.py:34
+msgid "{0} h {1:02d}"
+msgstr "{0} h {1:02d}"
+
+#: phemios/ui/preferences.py:47
+msgid "Style"
+msgstr "Style"
+
+#: phemios/ui/preferences.py:70
+msgid "Téléchargements simultanés"
+msgstr "Simultaneous downloads"
+
+#: phemios/ui/preferences.py:105
+msgid "Version"
+msgstr "Version"
+
+#: phemios/ui/preferences.py:109
+msgid "Moteur JavaScript"
+msgstr "JavaScript engine"
+
+#: phemios/ui/preferences.py:37 phemios/ui/shortcuts.py:25 phemios/ui/window.py:204
+msgid "Préférences"
+msgstr "Preferences"
+
+#: phemios/ui/preferences.py:45
+msgid "Général"
+msgstr "General"
+
+#: phemios/ui/preferences.py:46
+msgid "Apparence"
+msgstr "Appearance"
+
+#: phemios/ui/preferences.py:47 phemios/ui/preferences.py:52
+msgid "Comme le système"
+msgstr "Follow system"
+
+#: phemios/ui/preferences.py:47
+msgid "Clair"
+msgstr "Light"
+
+#: phemios/ui/preferences.py:47
+msgid "Sombre"
+msgstr "Dark"
+
+#: phemios/ui/preferences.py:52
+msgid "Langue"
+msgstr "Language"
+
+#: phemios/ui/preferences.py:53
+msgid "Appliquée au prochain démarrage"
+msgstr "Applied at next start"
+
+#: phemios/ui/preferences.py:56 phemios/ui/shortcuts.py:18 phemios/ui/window.py:309
+msgid "Téléchargements"
+msgstr "Downloads"
+
+#: phemios/ui/preferences.py:58
+msgid "Dossier des vidéos"
+msgstr "Videos folder"
+
+#: phemios/ui/preferences.py:59
+msgid "Dossier de la musique"
+msgstr "Music folder"
+
+#: phemios/ui/preferences.py:74
+msgid "Cookies du navigateur"
+msgstr "Browser cookies"
+
+#: phemios/ui/preferences.py:77
+msgid "Pour les vidéos qui demandent d'être connecté (âge, abonnés) : yt-dlp lit la session de ce navigateur"
+msgstr "For videos that need you to be signed in (age, subscribers): yt-dlp reads this browser's session"
+
+#: phemios/ui/preferences.py:84 phemios/ui/preferences.py:65 phemios/ui/window.py:293 phemios/ui/window.py:485
+msgid "Choisir le dossier"
+msgstr "Choose Folder"
+
+#: phemios/ui/preferences.py:100
+msgid "Phémios télécharge avec yt-dlp. Les sites changent souvent : une version de quelques semaines peut ne plus marcher. Phémios peut garder sa propre copie à jour (dans votre dossier personnel, sans droits d'administrateur)."
+msgstr "Phémios downloads with yt-dlp. Websites change often: a version a few weeks old may stop working. Phémios can keep its own copy up to date (in your home folder, without administrator rights)."
+
+#: phemios/ui/preferences.py:135
+msgid "copie de Phémios"
+msgstr "Phémios's copy"
+
+#: phemios/ui/preferences.py:138
+msgid "Aucun : YouTube demande deno ; il sera installé avec la mise à jour"
+msgstr "None: YouTube needs deno; it will be installed with the update"
+
+#: phemios/ui/preferences.py:139
+msgid "Installer yt-dlp"
+msgstr "Install yt-dlp"
+
+#: phemios/ui/preferences.py:139
+msgid "Mettre à jour yt-dlp"
+msgstr "Update yt-dlp"
+
+#: phemios/ui/preferences.py:155
+msgid "Fonctionnalités"
+msgstr "Features"
+
+#: phemios/ui/preferences.py:157
+msgid "Chaque fonctionnalité s'active ou se coupe tout de suite, sans redémarrer Phémios"
+msgstr "Each feature turns on or off right away, without restarting Phémios"
+
+#: phemios/ui/preferences.py:75
+msgid "Aucun"
+msgstr "None"
+
+#: phemios/ui/preferences.py:128
+msgid "Pas installé"
+msgstr "Not installed"
+
+#: phemios/ui/preferences.py:127
+msgid "{v} (copie de Phémios)"
+msgstr "{v} (Phémios's copy)"
+
+#: phemios/ui/preferences.py:127
+msgid "{v} (installé sur le système)"
+msgstr "{v} (installed on the system)"
+
+#: phemios/ui/shortcuts.py:24
+msgid "Fenêtre"
+msgstr "Window"
+
+#: phemios/ui/shortcuts.py:19
+msgid "Coller un lien"
+msgstr "Paste a link"
+
+#: phemios/ui/shortcuts.py:20
+msgid "Aller au champ du lien"
+msgstr "Go to the link field"
+
+#: phemios/ui/shortcuts.py:21
+msgid "Analyser le lien / télécharger"
+msgstr "Analyze the link / download"
+
+#: phemios/ui/shortcuts.py:22
+msgid "Oublier le lien analysé"
+msgstr "Forget the analyzed link"
+
+#: phemios/ui/shortcuts.py:26 phemios/ui/window.py:205
+msgid "Raccourcis clavier"
+msgstr "Keyboard Shortcuts"
+
+#: phemios/ui/shortcuts.py:27
+msgid "Fermer la fenêtre"
+msgstr "Close the window"
+
+#: phemios/ui/shortcuts.py:28
+msgid "Quitter"
+msgstr "Quit"
+
+#: phemios/ui/window.py:24
+msgid "Meilleure"
+msgstr "Best"
+
+#: phemios/ui/window.py:50
+msgid "Liste de lecture"
+msgstr "Playlist"
+
+#: phemios/ui/window.py:61
+msgid "yt-dlp n'est pas installé : Préférences → yt-dlp → Installer"
+msgstr "yt-dlp is not installed: Preferences → yt-dlp → Install"
+
+#: phemios/ui/window.py:63
+msgid "Le site ne répond pas"
+msgstr "The website does not answer"
+
+#: phemios/ui/window.py:69
+msgid "Ce site n'est pas pris en charge par yt-dlp"
+msgstr "This website is not supported by yt-dlp"
+
+#: phemios/ui/window.py:101 phemios/ui/window.py:163
+msgid "Mettre en pause"
+msgstr "Pause"
+
+#: phemios/ui/window.py:102
+msgid "Annuler le téléchargement"
+msgstr "Cancel the download"
+
+#: phemios/ui/window.py:103
+msgid "Ouvrir"
+msgstr "Open"
+
+#: phemios/ui/window.py:104
+msgid "Afficher dans le dossier"
+msgstr "Show in Folder"
+
+#: phemios/ui/window.py:105
+msgid "Réessayer"
+msgstr "Try Again"
+
+#: phemios/ui/window.py:106
+msgid "Retirer de la liste"
+msgstr "Remove from the list"
+
+#: phemios/ui/window.py:128
+msgid "En attente"
+msgstr "Waiting"
+
+#: phemios/ui/window.py:206
+msgid "À propos de Phémios"
+msgstr "About Phémios"
+
+#: phemios/ui/window.py:263 phemios/ui/window.py:386
+msgid "Télécharger"
+msgstr "Download"
+
+#: phemios/ui/window.py:271
+msgid "Qualité"
+msgstr "Quality"
+
+#: phemios/ui/window.py:277
+msgid "Format"
+msgstr "Format"
+
+#: phemios/ui/window.py:280
+msgid "MP3 : lu partout ; M4A et Opus : meilleure qualité pour la même taille"
+msgstr "MP3: plays everywhere; M4A and Opus: better quality for the same size"
+
+#: phemios/ui/window.py:286
+msgid "Sous-titres"
+msgstr "Subtitles"
+
+#: phemios/ui/window.py:287
+msgid "Ceux du site dans votre langue et en anglais, intégrés à la vidéo"
+msgstr "The website's, in your language and in English, embedded in the video"
+
+#: phemios/ui/window.py:292
+msgid "Dossier"
+msgstr "Folder"
+
+#: phemios/ui/window.py:66
+msgid "Le site demande d'être connecté : choisissez votre navigateur dans Préférences → Téléchargements → Cookies"
+msgstr "The website asks you to be signed in: choose your browser in Preferences → Downloads → Cookies"
+
+#: phemios/ui/window.py:163
+msgid "Reprendre"
+msgstr "Resume"
+
+#: phemios/ui/window.py:209
+msgid "Retirer les terminés"
+msgstr "Remove Finished"
+
+#: phemios/ui/window.py:225
+msgid "Lien d'une vidéo, d'une musique ou d'une liste de lecture"
+msgstr "Link to a video, a song or a playlist"
+
+#: phemios/ui/window.py:230
+msgid "Coller"
+msgstr "Paste"
+
+#: phemios/ui/window.py:234
+msgid "Analyser"
+msgstr "Analyze"
+
+#: phemios/ui/window.py:265
+msgid "Vidéo"
+msgstr "Video"
+
+#: phemios/ui/window.py:266
+msgid "Audio seul"
+msgstr "Audio Only"
+
+#: phemios/ui/window.py:313
+msgid "Collez un lien"
+msgstr "Paste a Link"
+
+#: phemios/ui/window.py:314
+msgid "Une vidéo, une musique ou une liste de lecture : YouTube, PeerTube, Vimeo, SoundCloud, Bandcamp et des centaines d'autres sites. Vous pouvez aussi glisser le lien ici."
+msgstr "A video, a song or a playlist: YouTube, PeerTube, Vimeo, SoundCloud, Bandcamp and hundreds of other websites. You can also drag the link here."
+
+#: phemios/ui/window.py:358
+msgid "yt-dlp n'est pas installé : Phémios en a besoin pour télécharger"
+msgstr "yt-dlp is not installed: Phémios needs it to download"
+
+#: phemios/ui/window.py:359 phemios/ui/window.py:363
+msgid "Installer"
+msgstr "Install"
+
+#: phemios/ui/window.py:401
+msgid "Le presse-papiers ne contient pas de lien"
+msgstr "The clipboard does not contain a link"
+
+#: phemios/ui/window.py:430
+msgid "Ce n'est pas un lien (il commence par https://)"
+msgstr "This is not a link (it starts with https://)"
+
+#: phemios/ui/window.py:141
+msgid "Assemblage et conversion…"
+msgstr "Merging and converting…"
+
+#: phemios/ui/window.py:208
+msgid "Menu principal"
+msgstr "Main Menu"
+
+#: phemios/ui/window.py:362
+msgid "YouTube demande deno, un moteur JavaScript, pour marcher correctement"
+msgstr "YouTube needs deno, a JavaScript engine, to work properly"
+
+#: phemios/ui/window.py:449
+msgid "Impossible de lire ce lien"
+msgstr "Could Not Read This Link"
+
+#: phemios/ui/window.py:458
+msgid "Liste de lecture · {n} élément"
+msgid_plural "Liste de lecture · {n} éléments"
+msgstr[0] "Playlist · {n} item"
+msgstr[1] "Playlist · {n} items"
+
+#: phemios/ui/window.py:521
+msgid "Téléchargement lancé"
+msgid_plural "{n} téléchargements lancés"
+msgstr[0] "Download started"
+msgstr[1] "{n} downloads started"
+
+#: phemios/ui/window.py:387
+msgid "Télécharger les {n} éléments"
+msgstr "Download all {n} items"
+
+#: phemios/ui/window.py:138
+msgid "son"
+msgstr "audio"
+
+#: phemios/ui/window.py:138
+msgid "vidéo"
+msgstr "video"
+
+#: phemios/ui/window.py:143
+msgid "En pause"
+msgstr "Paused"
+
+#: phemios/ui/window.py:136
+msgid "encore {0}"
+msgstr "{0} left"
+
+#: phemios/ui/window.py:145
+msgid "Terminé"
+msgstr "Finished"
+
+#: phemios/ui/window.py:149
+msgid "Annulé"
+msgstr "Cancelled"

@@ -1,0 +1,29 @@
+Source: phemios
+Section: net
+Priority: optional
+Maintainer: Tof <nourpon@gmail.com>
+Build-Depends: debhelper-compat (= 13), dh-python, python3:any
+Standards-Version: 4.6.2
+Homepage: https://github.com/ToFpon/Phemios
+Vcs-Browser: https://github.com/ToFpon/Phemios
+Vcs-Git: https://github.com/ToFpon/Phemios.git
+Rules-Requires-Root: no
+
+Package: phemios
+Architecture: all
+Depends: ${misc:Depends}, ${python3:Depends}, python3 (>= 3.10), python3-gi,
+ gir1.2-gtk-4.0 (>= 4.14), gir1.2-adw-1 (>= 1.5), gir1.2-glib-2.0, ffmpeg
+Recommends: yt-dlp, python3-mutagen
+Description: download audio and video from websites, on GNOME
+ Phémios downloads videos, music and playlists from YouTube, PeerTube,
+ Vimeo, SoundCloud, Bandcamp and hundreds of other websites, with yt-dlp,
+ in a simple GTK4 and libadwaita window.
+ .
+ Paste or drag a link to see its title, thumbnail and duration, then keep the
+ video (up to 4K, with subtitles) or the audio only (MP3, M4A or Opus, with
+ tags and cover). Downloads run in a queue with progress, pause, cancel and
+ retry; finished files never overwrite existing ones.
+ .
+ Websites change often and an old yt-dlp stops working: Phémios can keep its
+ own copy of yt-dlp up to date in the home folder (official release, checksum
+ verified), with deno, the JavaScript engine YouTube now needs.

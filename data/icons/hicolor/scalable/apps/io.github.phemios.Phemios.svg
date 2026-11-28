@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b5562f"/>
+      <stop offset="1" stop-color="#6e2a14"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe2a0"/>
+      <stop offset="1" stop-color="#e0a04a"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="12" width="112" height="112" rx="24" fill="#3a1408" opacity="0.25"/>
+  <rect x="8" y="8" width="112" height="112" rx="24" fill="url(#bg)"/>
+  <!-- lyre -->
+  <path d="M34 26 C44 24 46 34 40 40 C30 50 34 68 46 72 L46 92 L82 92 L82 72 C94 68 98 50 88 40 C82 34 84 24 94 26"
+        fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 37 L90 37" fill="none" stroke="#f3c777" stroke-width="6" stroke-linecap="round"/>
+  <g stroke="#ffe9bd" stroke-width="2.2" opacity="0.9">
+    <path d="M54 37 V90"/><path d="M64 37 V90"/><path d="M74 37 V90"/>
+  </g>
+  <!-- flèche -->
+  <circle cx="92" cy="94" r="20" fill="#fff4dc"/>
+  <path d="M92 82 V104 M83 96 L92 105 L101 96" fill="none" stroke="#8a3518" stroke-width="5"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

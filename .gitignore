@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+debian/phemios/
+debian/.debhelper/
+debian/files
+debian/*.substvars
+debian/*.debhelper*
+debian/debhelper-build-stamp

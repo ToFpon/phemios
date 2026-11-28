@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Phémios
+GenericName=Video Downloader
+GenericName[fr]=Téléchargeur de vidéos
+GenericName[de]=Video-Downloader
+Comment=Download audio and video from websites
+Comment[fr]=Télécharger l'audio et la vidéo des sites
+Comment[de]=Audio und Video von Websites herunterladen
+Exec=phemios %U
+Icon=io.github.phemios.Phemios
+Terminal=false
+Categories=GTK;GNOME;Network;FileTransfer;
+Keywords=youtube;yt-dlp;download;video;audio;music;mp3;télécharger;herunterladen;
+StartupNotify=true
