@@ -27,6 +27,7 @@
       <li>Paste or drag a link: title, thumbnail and duration first</li>
       <li>Video up to 4K, or audio only in MP3, M4A or Opus, with tags and cover</li>
       <li>Subtitles in your language, playlists in their own folder</li>
+      <li>Live streams recorded until you press Stop</li>
       <li>Download queue with progress, pause, cancel and retry</li>
       <li>A bookmark to download from any browser, without an extension</li>
       <li>Keeps its own copy of yt-dlp up to date, without administrator rights</li>
@@ -35,6 +36,7 @@
       <li>Coller ou glisser un lien : titre, miniature et durée d'abord</li>
       <li>Vidéo jusqu'en 4K, ou audio seul en MP3, M4A ou Opus, avec étiquettes et pochette</li>
       <li>Sous-titres dans votre langue, listes de lecture dans leur dossier</li>
+      <li>Directs enregistrés jusqu'à ce que vous cliquiez sur Arrêter</li>
       <li>File de téléchargements avec progression, pause, annulation et nouvel essai</li>
       <li>Un favori pour télécharger depuis n'importe quel navigateur, sans extension</li>
       <li>Garde sa propre copie de yt-dlp à jour, sans droits d'administrateur</li>
@@ -43,6 +45,7 @@
       <li>Link einfügen oder ziehen: zuerst Titel, Vorschaubild und Dauer</li>
       <li>Video bis 4K oder nur Audio als MP3, M4A oder Opus, mit Tags und Cover</li>
       <li>Untertitel in Ihrer Sprache, Wiedergabelisten in eigenem Ordner</li>
+      <li>Livestreams aufgenommen, bis Sie auf Stoppen klicken</li>
       <li>Download-Warteschlange mit Fortschritt, Pause, Abbruch und neuem Versuch</li>
       <li>Ein Lesezeichen zum Herunterladen aus jedem Browser, ohne Erweiterung</li>
       <li>Hält die eigene Kopie von yt-dlp aktuell, ohne Administratorrechte</li>
@@ -70,6 +73,13 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.0" date="2026-11-29">
+      <description>
+        <ul>
+          <li>Record a live stream from your click, stop when you like: the MP4 (or the audio) is built at once</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-11-28">
       <description>
         <ul>

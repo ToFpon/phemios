@@ -109,4 +109,4 @@ Argos doré, Éos aurore) ; version dans la pastille et l'accroche ; aucune lign
 1. FAIT et publié en 0.1.0 (validé par Tof) : lien, vidéo / audio, listes de lecture,
    sous-titres, file, mise à jour de yt-dlp + deno, traductions, paquet, site.
 2. FAIT et publié en 0.2.0 (validé par Tof) : favori « Télécharger avec Phémios » (phemios://).
-3. FAIT (pour la 0.3.0, à publier sur « on publie ») : enregistrer un direct, l'arrêter, fichier construit.
+3. FAIT et publié en 0.3.0 (validé par Tof) : enregistrer un direct, l'arrêter, fichier construit.

@@ -1,3 +1,11 @@
+phemios (0.3.0~noble1) noble; urgency=medium
+
+  * Enregistrer un direct à partir du clic et l'arrêter quand on veut :
+    le MP4 (ou l'audio) est construit aussitôt, sans réencodage de la
+    vidéo ; directs aux flux image et son séparés pris en charge.
+
+ -- Tof <nourpon@gmail.com>  Sun, 29 Nov 2026 06:49:25 +0000
+
 phemios (0.2.0~noble1) noble; urgency=medium
 
   * Télécharger depuis le navigateur sans extension : favori

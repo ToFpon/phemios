@@ -2,5 +2,5 @@
 
 APP_ID = "io.github.phemios.Phemios"
 APP_NAME = "Phémios"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 __version__ = VERSION
