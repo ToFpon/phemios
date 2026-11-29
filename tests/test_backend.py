@@ -68,6 +68,7 @@ class ProbeTest(Base):
         self.assertTrue(info.upcoming and not info.live)
         a = ytdlp.download_args(ytdlp.Options(live=True, quality="720"), "https://x.test/v", "/w")
         self.assertIn("--hls-use-mpegts", a)
+        self.assertEqual(a[a.index("-f") + 1], "b/bv*+ba/bv*/ba/best")
         self.assertIn("res:720", a)
         self.assertNotIn("-x", a)
 

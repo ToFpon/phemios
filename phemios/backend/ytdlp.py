@@ -283,7 +283,10 @@ def live_args(opts: Options, url: str, workdir: str) -> list[str]:
     args = common_args(opts.cookies) + [
         "--newline", "--no-playlist", "--no-part", "--no-mtime",
         "--downloader", "ffmpeg", "--hls-use-mpegts",
-        "-P", workdir, "-o", "%(title).180B.%(ext)s", "-f", "b",
+        # flux combiné, sinon image + son, sinon le meilleur annoncé : certains sites de direct (Chaturbate,
+        # retour de Tof) n'annoncent pas leurs flux comme « image + son » et « -f b » seul répondait
+        # « Requested format is not available »
+        "-P", workdir, "-o", "%(title).180B.%(ext)s", "-f", "b/bv*+ba/bv*/ba/best",
     ]
     if opts.kind == "video" and opts.quality in QUALITIES and opts.quality != "best":
         args += ["-S", f"res:{opts.quality}"]

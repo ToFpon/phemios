@@ -55,7 +55,7 @@ dialogues, tests, paquet ; reprise d'Éos). Idée de Tof (demandée d'abord dans
   _NETSCAPE_URL et text/uri-list pour Chromium) + code à copier. Vérifié ici : le paquet installé est bien le
   gestionnaire de `phemios` (Gio.AppInfo.get_default_for_uri_scheme).
 - Directs (demande de Tof) : `Info.live` / `upcoming` (is_live / live_status de -J ; programmé = message, pas de
-  fiche). `live_args` : `--downloader ffmpeg --hls-use-mpegts --no-part -f b` (MPEG-TS : lisible même coupé net),
+  fiche). `live_args` : `--downloader ffmpeg --hls-use-mpegts --no-part -f "b/bv*+ba/bv*/ba/best"` (`-f b` seul : « Requested format is not available » sur Chaturbate, vu chez Tof) (MPEG-TS : lisible même coupé net),
   rien après coup chez yt-dlp. Progression = taille du fichier lue chaque seconde (`Job._watch_size` : le
   téléchargeur ffmpeg n'en donne pas) + durée (`recorded`). « Arrêter l'enregistrement » (`stop_recording`) = SIGINT
   au groupe (comme Ctrl+C : ffmpeg ferme le fichier), SIGKILL après 15 s ; puis `_build_live` → `build_recording`
