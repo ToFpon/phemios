@@ -86,7 +86,18 @@ class Job:
         self.on_done: Callable[["Job"], None] = lambda j: None
         self._lock = threading.Lock()
         self._cancel = False
+        self._stopping = False          # direct : « Arrêter l'enregistrement » (gardé, construit)
+        self.started = 0.0              # début de l'enregistrement (durée affichée)
         self._log: list[str] = []
+
+    @property
+    def live(self) -> bool:
+        return self.opts.live
+
+    @property
+    def recorded(self) -> float:
+        """Secondes enregistrées d'un direct."""
+        return max(0.0, time.monotonic() - self.started) if self.started else 0.0
 
     @property
     def fraction(self) -> float:
@@ -116,8 +127,35 @@ class Job:
             self._finish(ERROR, str(e))
             return
         self.state = RUNNING
+        self.started = time.monotonic()
         self.on_change(self)
         threading.Thread(target=self._read, daemon=True).start()
+        if self.live:
+            threading.Thread(target=self._watch_size, daemon=True).start()
+
+    def _recording(self) -> Optional[str]:
+        """Le fichier que ffmpeg écrit (le plus gros du dossier de travail)."""
+        best, size = None, -1
+        try:
+            for e in os.scandir(self.workdir):
+                if e.is_file(follow_symlinks=False) and not e.name.endswith((".json", ".jpg", ".webp", ".png", ".ytdl")):
+                    s = e.stat().st_size
+                    if s > size:
+                        best, size = e.path, s
+        except OSError:
+            return None
+        return best
+
+    def _watch_size(self):
+        """Direct : taille écrite et durée, une fois par seconde (le téléchargeur ffmpeg ne donne pas de progression)."""
+        while self.proc is not None and self.state in (RUNNING, PAUSED):
+            path = self._recording()
+            try:
+                self.progress.downloaded = float(os.path.getsize(path)) if path else 0.0
+            except OSError:
+                pass
+            self.on_change(self)
+            time.sleep(1.0)
 
     def _read(self):
         printed: list[str] = []
@@ -148,6 +186,9 @@ class Job:
             self._cleanup()
             self._finish(CANCELLED)
             return
+        if self.live and (self._stopping or code == 0):
+            self._build_live()
+            return
         if code != 0:
             self._cleanup()
             self._finish(ERROR, ytdlp.last_error("\n".join(self._log)) or f"yt-dlp: {code}")
@@ -165,6 +206,46 @@ class Job:
             self._finish(ERROR, ytdlp.last_error("\n".join(self._log)) or "no file")
             return
         self._finish(DONE)
+
+    def _build_live(self):
+        """Direct arrêté (ou fini) : MP4 / audio construit depuis le MPEG-TS, puis rangé."""
+        src = self._recording()
+        if not src or os.path.getsize(src) == 0:
+            self._cleanup()
+            self._finish(ERROR, "nothing recorded")         # arrêté avant que ffmpeg écrive quoi que ce soit
+            return
+        self.state = PROCESSING
+        self.on_change(self)
+        stem = os.path.splitext(os.path.basename(src))[0]
+        out_dir = os.path.join(self.workdir, ".out")
+        try:
+            os.makedirs(out_dir, exist_ok=True)
+            out = ytdlp.build_recording(src, self.opts, os.path.join(out_dir, stem))
+            self.files.append(place_new(out, self.dest))
+        except (OSError, ytdlp.YtdlpError) as e:
+            self._cleanup()
+            self._finish(ERROR, str(e))
+            return
+        self._cleanup()
+        self._finish(DONE)
+
+    def stop_recording(self):
+        """Direct : arrêt PROPRE (SIGINT, comme Ctrl+C : ffmpeg ferme le fichier), puis construction du fichier."""
+        if not self.live or self.state not in (RUNNING, PAUSED):
+            return
+        self._stopping = True
+        self._signal(signal.SIGCONT)
+        self._signal(signal.SIGINT)
+        self.on_change(self)
+
+        def kill_later(proc=self.proc):
+            time.sleep(15)
+            if proc is not None and proc.poll() is None:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)     # MPEG-TS : lisible même coupé net
+                except (ProcessLookupError, PermissionError):
+                    pass
+        threading.Thread(target=kill_later, daemon=True).start()
 
     def _cleanup(self):
         if self.workdir and os.path.isdir(self.workdir):
@@ -259,5 +340,7 @@ class Queue:
         return any(j.state in (WAITING, RUNNING, PROCESSING) for j in self.jobs)
 
     def cancel_all(self):
+        """Tout arrête, sauf les directs dont l'arrêt propre est déjà demandé (gardés)."""
         for j in list(self.jobs):
-            j.cancel()
+            if not j._stopping:
+                j.cancel()

@@ -1,7 +1,7 @@
 """Capture de la fenêtre sur la session de démonstration (tests/demo.py : faux yt-dlp, miniatures locales), sous Xvfb :
 
     xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png [--dark] [--size=LxH]
-        [--card=video|audio|playlist] [--queue] [--empty] [--prefs=general|ytdlp|features] [--delay=MS]
+        [--card=video|audio|playlist|live] [--record] [--queue] [--empty] [--prefs=general|ytdlp|features] [--delay=MS]
 """
 
 import os
@@ -72,11 +72,13 @@ def queue_scene(win):
 def ready(win):
     card = opts.get("card")
     if card:
-        win.url_row.set_text({"playlist": "https://example.test/playlist"}.get(
-            card, "https://example.test/watch?v=chant"))
+        win.url_row.set_text({"playlist": "https://example.test/playlist",
+                              "live": "https://example.test/watch?v=live"}.get(card, "https://example.test/watch?v=chant"))
         if card == "audio":
             win.audio_toggle.set_active(True)
         win.analyse()
+        if "record" in opts:                    # direct : enregistrement lancé, carte d'un nouveau lien par-dessus
+            GLib.timeout_add(1500, lambda: (win.download(), False)[1])
     if "queue" in opts:
         queue_scene(win)
     if "prefs" in opts:

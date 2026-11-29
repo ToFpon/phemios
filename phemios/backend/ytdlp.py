@@ -138,6 +138,8 @@ class Info:
     thumbnail: str = ""
     extractor: str = ""
     playlist: bool = False
+    live: bool = False              # direct en cours : enregistré jusqu'à « Arrêter »
+    upcoming: bool = False          # direct programmé, pas encore commencé
     entries: list = field(default_factory=list)     # [Info] des éléments d'une liste de lecture
 
 
@@ -152,7 +154,9 @@ def _info_of(d: dict, fallback_url: str) -> Info:
     url = d.get("webpage_url") or d.get("original_url") or d.get("url") or fallback_url
     return Info(url=url, title=d.get("title") or d.get("id") or url, uploader=d.get("uploader") or d.get("channel")
                 or "", duration=float(d.get("duration") or 0), thumbnail=_best_thumb(d),
-                extractor=d.get("extractor_key") or d.get("ie_key") or "")
+                extractor=d.get("extractor_key") or d.get("ie_key") or "",
+                live=bool(d.get("is_live")) or d.get("live_status") == "is_live",
+                upcoming=d.get("live_status") == "is_upcoming")
 
 
 def parse_probe(text: str, url: str) -> Info:
@@ -237,6 +241,7 @@ class Options:
     subtitles: bool = False
     sub_langs: str = "en"           # « fr.*,en.* »
     cookies: str = ""
+    live: bool = False              # direct : flux MPEG-TS par ffmpeg, construit par Phémios à l'arrêt
 
 
 QUALITIES = ("best", "2160", "1440", "1080", "720", "480")
@@ -245,6 +250,8 @@ AUDIO_FORMATS = ("mp3", "m4a", "opus")
 
 def download_args(opts: Options, url: str, workdir: str) -> list[str]:
     """Arguments de yt-dlp pour UN élément, écrit dans `workdir` (dossier caché, rangé ensuite par nous)."""
+    if opts.live:
+        return live_args(opts, url, workdir)
     args = common_args(opts.cookies) + [
         # --print rend yt-dlp silencieux : --progress garde la progression (vérifié avec yt-dlp 2026.11.23)
         "--newline", "--progress", "--no-playlist", "--no-mtime", "--continue",
@@ -267,6 +274,52 @@ def download_args(opts: Options, url: str, workdir: str) -> list[str]:
         if opts.subtitles:
             args += ["--write-subs", "--sub-langs", opts.sub_langs, "--embed-subs"]
     return args + ["--", url]
+
+
+def live_args(opts: Options, url: str, workdir: str) -> list[str]:
+    """Direct : ffmpeg écrit du MPEG-TS (lisible même coupé net), sans « .part » ; rien après coup chez yt-dlp —
+    Phémios construit lui-même le MP4 / l'audio à l'arrêt (`build_recording`). Progression : taille du fichier, lue
+    par Phémios (le téléchargeur ffmpeg n'en donne pas)."""
+    args = common_args(opts.cookies) + [
+        "--newline", "--no-playlist", "--no-part", "--no-mtime",
+        "--downloader", "ffmpeg", "--hls-use-mpegts",
+        "-P", workdir, "-o", "%(title).180B.%(ext)s", "-f", "b",
+    ]
+    if opts.kind == "video" and opts.quality in QUALITIES and opts.quality != "best":
+        args += ["-S", f"res:{opts.quality}"]
+    return args + ["--", url]
+
+
+AUDIO_CODECS = {"mp3": ["-c:a", "libmp3lame", "-q:a", "2"], "m4a": ["-c:a", "aac", "-b:a", "192k"],
+                "opus": ["-c:a", "libopus", "-b:a", "160k"]}
+
+
+def build_recording(src: str, opts: Options, out_stem: str) -> str:
+    """Fichier final d'un direct enregistré : MP4 sans réencodage (repli MKV), ou l'audio au format choisi (M4A : copie
+    du son AAC d'abord, réencodé sinon). Écrit à côté de `src` ; renvoie son chemin."""
+    if opts.kind == "audio":
+        fmt = opts.audio_format if opts.audio_format in AUDIO_FORMATS else "mp3"
+        tries = ([["-vn", "-c:a", "copy"]] if fmt == "m4a" else []) + [["-vn"] + AUDIO_CODECS[fmt]]
+        exts = [fmt] * len(tries)
+    else:
+        tries = [["-map", "0", "-c", "copy", "-movflags", "+faststart"], ["-map", "0", "-c", "copy"]]
+        exts = ["mp4", "mkv"]
+    last = ""
+    for extra, ext in zip(tries, exts):
+        out = f"{out_stem}.{ext}"
+        try:
+            r = _run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", src] + extra + [out], timeout=3600)
+        except (OSError, subprocess.SubprocessError) as e:
+            last = str(e)
+            continue
+        if r.returncode == 0 and os.path.isfile(out) and os.path.getsize(out) > 0:
+            return out
+        last = r.stderr.strip().splitlines()[-1] if r.stderr.strip() else f"ffmpeg: {r.returncode}"
+        try:
+            os.remove(out)
+        except OSError:
+            pass
+    raise YtdlpError(last or "ffmpeg")
 
 
 @dataclass

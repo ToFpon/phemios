@@ -9,6 +9,7 @@ music. Built on [yt-dlp](https://github.com/yt-dlp/yt-dlp).
   thumbnail and duration first.
 - **Video** up to 4K, with subtitles in your language, or **audio only** in MP3, M4A or Opus, with tags and cover.
 - **Playlists** downloaded item by item into their own folder.
+- **Live streams recorded**: “Record”, then “Stop” when you like; Phémios builds the MP4 (or the audio) right away.
 - **Download queue** with progress, pause, cancel and retry; finished files never overwrite yours (“Title (2).mp4”).
 - **From the browser**, without any extension: drag the “Download with Phémios” button (Preferences → Browser)
   onto the bookmarks bar, then click it on any video page. Works in Firefox (deb or snap), Chrome, Chromium, Brave…
@@ -51,6 +52,8 @@ ou seulement la musique. Avec [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 - **Vidéo** jusqu'en 4K, avec les sous-titres dans votre langue, ou **audio seul** en MP3, M4A ou Opus, avec
   étiquettes et pochette.
 - **Listes de lecture** téléchargées élément par élément, dans leur propre dossier.
+- **Directs enregistrés** : « Enregistrer », puis « Arrêter » quand vous voulez ; Phémios construit aussitôt le MP4
+  (ou l'audio).
 - **File de téléchargements** avec progression, pause, annulation et nouvel essai ; un fichier fini n'écrase jamais
   les vôtres (« Titre (2).mp4 »).
 - **Depuis le navigateur**, sans extension : glissez le bouton « Télécharger avec Phémios » (Préférences →
@@ -63,6 +66,8 @@ ou seulement la musique. Avec [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 | Audio seul | Depuis le navigateur |
 |---|---|
 | ![Audio seul](docs/captures/audio.png) | ![Navigateur](docs/captures/navigateur.png) |
+
+![Un direct en cours d'enregistrement](docs/captures/direct.png)
 
 ```sh
 sudo add-apt-repository ppa:nourpon/phemios

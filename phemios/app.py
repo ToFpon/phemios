@@ -168,16 +168,36 @@ class PhemiosApp(Adw.Application):
             return False
         from .ui.common import alert
 
+        lives = [j for j in self.queue.jobs if j.live and j.state in jb.ACTIVE]
+
         def answer(r):
             if r == "stop":
                 self._quitting = True
+                if lives:
+                    self._finish_lives_then_quit(lives)
                 self.queue.cancel_all()
                 win.close()
-        alert(win, tr("Des téléchargements sont en cours"),
-              tr("Les fermer les arrête ; les fichiers commencés ne sont pas gardés."),
+        body = tr("Les fermer les arrête ; les fichiers commencés ne sont pas gardés.")
+        if lives:
+            body = tr("Les enregistrements en direct sont arrêtés et gardés (Phémios finit de construire leurs "
+                      "fichiers avant de quitter) ; les autres téléchargements sont arrêtés, sans rien garder.")
+        alert(win, tr("Des téléchargements sont en cours"), body,
               responses=(("cancel", tr("Continuer")), ("stop", tr("Arrêter et fermer"))),
               default="cancel", destructive="stop", callback=answer)
         return True
+
+    def _finish_lives_then_quit(self, lives):
+        """Fermeture pendant un direct : arrêté PROPREMENT puis construit ; l'application reste en vie jusque-là."""
+        for j in lives:
+            j.stop_recording()
+        self.hold()
+
+        def check():
+            if any(j.state not in jb.FINISHED for j in lives):
+                return True
+            self.release()
+            return False
+        GLib.timeout_add(300, check)
 
     def _quit(self):
         if self.window is not None:

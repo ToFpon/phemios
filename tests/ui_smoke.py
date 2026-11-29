@@ -188,6 +188,36 @@ def pause_annuler(win):
 
 
 @step
+def direct(win):
+    alerts.clear()
+    win.url_row.set_text("https://example.test/watch?v=upcoming")
+    win.analyse()
+    yield Wait(5, until=lambda: alerts)
+    check(alerts and not win.card.get_visible(), "direct pas encore commencé : message, pas de fiche")
+    for w in Gtk.Window.list_toplevels():
+        if isinstance(w, Adw.MessageDialog):
+            w.close()
+    win.url_row.set_text("https://example.test/watch?v=live")
+    win.analyse()
+    yield Wait(5, until=lambda: win.card.get_visible())
+    win.video_toggle.set_active(True)
+    yield Wait(0.1)
+    check("🔴" in win.card_sub.get_label() and "⏺" in win.download_button.get_label()
+          and not win.subs_row.get_visible(), "direct : « En direct », bouton « Enregistrer », pas de sous-titres")
+    win.download()
+    yield Wait(6, until=lambda: app.queue.jobs[-1].progress.downloaded > 0)
+    job = app.queue.jobs[-1]
+    row = win.rows[job.id]
+    check(job.live and "🔴" in row.status.get_label() and row.stop.get_visible() and not row.pause.get_visible(),
+          f"enregistrement : durée et taille, « Arrêter », pas de pause ({row.status.get_label()})")
+    row.stop.emit("clicked")
+    yield Wait(30, until=lambda: job.state in jb.FINISHED)
+    check(job.state == jb.DONE and job.files and job.files[0].endswith(".mp4")
+          and os.path.dirname(job.files[0]) == VIDEOS, f"« Arrêter » : vidéo construite et rangée {job.files}")
+    check(row.open.get_visible() and not row.stop.get_visible(), "ligne finie : Ouvrir")
+
+
+@step
 def erreurs(win):
     alerts.clear()
     win.url_row.set_text("https://example.test/broken")

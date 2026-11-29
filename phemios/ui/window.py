@@ -51,6 +51,14 @@ def folder_name(title: str) -> str:
     return name[:120]
 
 
+def clock(seconds: float) -> str:
+    """Durée enregistrée d'un direct : « 05:07 », « 1:02:03 »."""
+    s = int(max(0, seconds))
+    h, rest = divmod(s, 3600)
+    m, s = divmod(rest, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
+
+
 def sub_langs() -> str:
     lang = current_language()
     return "en.*" if lang == "en" else f"{lang}.*,en.*"
@@ -59,6 +67,8 @@ def sub_langs() -> str:
 def error_text(err: str) -> str:
     if err == "missing":
         return tr("yt-dlp n'est pas installé : Préférences → yt-dlp → Installer")
+    if err == "nothing recorded":
+        return tr("Rien n'a été enregistré : arrêté avant que le direct arrive")
     if err == "timeout":
         return tr("Le site ne répond pas")
     low = err.lower()
@@ -99,7 +109,11 @@ class JobRow(Gtk.ListBoxRow):
         box.append(mid)
         self.buttons = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
         self.pause = self._button("media-playback-pause-symbolic", tr("Mettre en pause"), self._pause)
+        self.stop = self._button("media-playback-stop-symbolic", tr("Arrêter l'enregistrement et garder la vidéo"),
+                                 lambda: job.stop_recording())
         self.cancel = self._button("process-stop-symbolic", tr("Annuler le téléchargement"), lambda: job.cancel())
+        if job.live:
+            self.cancel.set_tooltip_text(tr("Annuler (l'enregistrement n'est pas gardé)"))
         self.open = self._button("media-playback-start-symbolic", tr("Ouvrir"), self._open)
         self.folder = self._button("folder-open-symbolic", tr("Afficher dans le dossier"), self._folder)
         self.retry = self._button("view-refresh-symbolic", tr("Réessayer"), lambda: self.win.retry(job))
@@ -126,6 +140,9 @@ class JobRow(Gtk.ListBoxRow):
         p = j.progress
         if st == jb.WAITING:
             text = tr("En attente")
+        elif st == jb.RUNNING and j.live:
+            text = (tr("Arrêt et construction du fichier…") if j._stopping else
+                    "🔴 " + tr("Enregistrement") + f" · {clock(j.recorded)} · {fmt.size(p.downloaded)}")
         elif st == jb.RUNNING:
             parts = [fmt.percent(p.fraction)]
             if p.total:
@@ -153,12 +170,13 @@ class JobRow(Gtk.ListBoxRow):
             self.status.add_css_class("error")
         else:
             self.status.remove_css_class("error")
-        if st == jb.PROCESSING:
+        if st == jb.PROCESSING or j.live and st == jb.RUNNING:
             self.bar.pulse()
         else:
             self.bar.set_fraction(j.fraction)
         self.bar.set_visible(st in (jb.WAITING, jb.RUNNING, jb.PROCESSING, jb.PAUSED))
-        self.pause.set_visible(st in (jb.RUNNING, jb.PAUSED))
+        self.pause.set_visible(st in (jb.RUNNING, jb.PAUSED) and not j.live)   # une pause perdrait le direct
+        self.stop.set_visible(j.live and st == jb.RUNNING and not j._stopping)
         self.pause.set_icon_name("media-playback-start-symbolic" if st == jb.PAUSED else "media-playback-pause-symbolic")
         self.pause.set_tooltip_text(tr("Reprendre") if st == jb.PAUSED else tr("Mettre en pause"))
         self.cancel.set_visible(st in (jb.WAITING, jb.RUNNING, jb.PROCESSING, jb.PAUSED))
@@ -371,8 +389,9 @@ class MainWindow(Adw.ApplicationWindow):
     def _kind_changed(self):
         audio = self.audio_toggle.get_active()
         settings["kind"] = "audio" if audio else "video"
+        live = self.info is not None and self.info.live
         self.quality_row.set_visible(not audio)
-        self.subs_row.set_visible(not audio)
+        self.subs_row.set_visible(not audio and not live)
         self.format_row.set_visible(audio)
         self.card_icon.set_from_icon_name("audio-x-generic-symbolic" if audio else "video-x-generic-symbolic")
         self._sync_dest()
@@ -383,8 +402,11 @@ class MainWindow(Adw.ApplicationWindow):
             folder = os.path.join(folder, folder_name(self.info.title))
         self.dest_row.set_subtitle(shown(folder))
         n = len(self.info.entries) if self.info is not None and self.info.playlist else 1
-        self.download_button.set_label(tr("Télécharger") if n == 1
-                                       else tr("Télécharger les {n} éléments").format(n=n))
+        if self.info is not None and self.info.live:
+            self.download_button.set_label("⏺ " + tr("Enregistrer"))
+        else:
+            self.download_button.set_label(tr("Télécharger") if n == 1
+                                           else tr("Télécharger les {n} éléments").format(n=n))
 
     # ---------------------------------------------------------------- lien
 
@@ -448,6 +470,10 @@ class MainWindow(Adw.ApplicationWindow):
             if err is not None:
                 alert(self, tr("Impossible de lire ce lien"), shown(error_text(str(err))))
                 return
+            if info.upcoming:
+                alert(self, tr("Ce direct n'a pas encore commencé"),
+                      tr("Revenez quand il aura commencé : Phémios l'enregistrera à partir de ce moment."))
+                return
             self.show_info(info)
         run_bg(lambda: ytdlp.probe(url, cookies), done)
 
@@ -457,6 +483,9 @@ class MainWindow(Adw.ApplicationWindow):
         if info.playlist:
             sub = ntr("Liste de lecture · {n} élément", "Liste de lecture · {n} éléments",
                       len(info.entries)).format(n=len(info.entries))
+        elif info.live:
+            sub = " · ".join(x for x in ("🔴 " + tr("En direct"), shown(info.uploader),
+                                         tr("enregistré à partir du clic, jusqu'à « Arrêter »")) if x)
         else:
             sub = " · ".join(x for x in (shown(info.uploader), fmt.duration(info.duration) if info.duration else "",
                                          shown(info.extractor)) if x)
@@ -465,7 +494,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.card_icon.set_visible(True)
         thumbs.load(info.thumbnail, self._card_thumb)
         self.card.set_visible(True)
-        self._sync_dest()
+        self._kind_changed()
         self.sync()
         self.download_button.set_sensitive(not info.playlist or bool(info.entries))
         self.download_button.grab_focus()
@@ -507,6 +536,9 @@ class MainWindow(Adw.ApplicationWindow):
         if info is None:
             return
         opts = self.options()
+        opts.live = info.live
+        if info.live:
+            opts.subtitles = False
         dest = user_dir(opts.kind)
         if info.playlist:
             dest = os.path.join(dest, folder_name(info.title))

@@ -54,6 +54,17 @@ dialogues, tests, paquet ; reprise d'Éos). Idée de Tof (demandée d'abord dans
   bouton à glisser dans la barre des favoris (`bookmark_content` : text/x-moz-url en UTF-16 pour Firefox,
   _NETSCAPE_URL et text/uri-list pour Chromium) + code à copier. Vérifié ici : le paquet installé est bien le
   gestionnaire de `phemios` (Gio.AppInfo.get_default_for_uri_scheme).
+- Directs (demande de Tof) : `Info.live` / `upcoming` (is_live / live_status de -J ; programmé = message, pas de
+  fiche). `live_args` : `--downloader ffmpeg --hls-use-mpegts --no-part -f b` (MPEG-TS : lisible même coupé net),
+  rien après coup chez yt-dlp. Progression = taille du fichier lue chaque seconde (`Job._watch_size` : le
+  téléchargeur ffmpeg n'en donne pas) + durée (`recorded`). « Arrêter l'enregistrement » (`stop_recording`) = SIGINT
+  au groupe (comme Ctrl+C : ffmpeg ferme le fichier), SIGKILL après 15 s ; puis `_build_live` → `build_recording`
+  (ffmpeg : MP4 sans réencodage, repli MKV ; audio : M4A en copie du son puis AAC, MP3, Opus) et `place_new`. Direct
+  fini tout seul : construit pareil. Arrêté avant toute donnée : « Rien n'a été enregistré ». Pas de pause (perdrait
+  le direct). Fermer Phémios : les directs sont arrêtés ET gardés, l'application attend leur construction
+  (`hold` / `_finish_lives_then_quit`), `cancel_all` épargne ceux en cours d'arrêt. Testé : faux direct = VRAI ffmpeg
+  (`fake_ytdlp.record_live`, `-flush_packets 1` sinon le tampon retient tout) ; vrai yt-dlp essayé avec ces options
+  sur un fichier de download.blender.org (pas de vrai direct joignable d'ici).
 - `app.py` : file, notifications (fenêtre pas au premier plan), inhibition de la veille, `update_tools` (yt-dlp puis
   deno s'il n'y a aucun moteur), mise à jour hebdomadaire de NOTRE copie seulement (`auto_update`), question à la
   fermeture pendant un téléchargement.
@@ -78,10 +89,10 @@ python3 -m pyflakes phemios tests tools
 bot »). `tests/demo.py` : session jetable ; captures avec `home="/home/tof"` et `own=True` (copies « de Phémios »).
 
 Captures : `LANGUAGE=fr xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png [--dark]
-[--size=LxH] [--card=video|audio|playlist] [--queue] [--prefs=general|ytdlp|features]` (vider /home/tof/Vidéos…
-entre deux). README : `docs/captures/` en français (fiche, sombre = file, audio, navigateur, yt-dlp, fonctionnalites ;
+[--size=LxH] [--card=video|audio|playlist|live] [--record] [--queue] [--prefs=general|ytdlp|features]` (vider /home/tof/Vidéos…
+entre deux). README : `docs/captures/` en français (fiche, sombre = file, audio, navigateur, direct = `--card=live --record`, yt-dlp, fonctionnalites ;
 préférences en 760 de large : quatre onglets) ; site : `site/img/` en anglais, sombre sauf light.png (dark, queue,
-light, playlist, browser, ytdlp, features).
+light, playlist, browser, live, ytdlp, features).
 
 ## Publication (comme Éos)
 
@@ -98,3 +109,4 @@ Argos doré, Éos aurore) ; version dans la pastille et l'accroche ; aucune lign
 1. FAIT et publié en 0.1.0 (validé par Tof) : lien, vidéo / audio, listes de lecture,
    sous-titres, file, mise à jour de yt-dlp + deno, traductions, paquet, site.
 2. FAIT et publié en 0.2.0 (validé par Tof) : favori « Télécharger avec Phémios » (phemios://).
+3. FAIT (pour la 0.3.0, à publier sur « on publie ») : enregistrer un direct, l'arrêter, fichier construit.

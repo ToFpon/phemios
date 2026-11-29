@@ -61,6 +61,16 @@ class ProbeTest(Base):
                                                                        "Aède d'Ithaque", 245))
         self.assertIn("--ignore-config", self.calls()[0])
 
+    def test_live_and_upcoming(self):
+        info = ytdlp.probe("https://example.test/watch?v=live")
+        self.assertTrue(info.live and not info.upcoming)
+        info = ytdlp.probe("https://example.test/watch?v=upcoming")
+        self.assertTrue(info.upcoming and not info.live)
+        a = ytdlp.download_args(ytdlp.Options(live=True, quality="720"), "https://x.test/v", "/w")
+        self.assertIn("--hls-use-mpegts", a)
+        self.assertIn("res:720", a)
+        self.assertNotIn("-x", a)
+
     def test_playlist(self):
         info = ytdlp.probe("https://example.test/playlist")
         self.assertTrue(info.playlist)
@@ -185,6 +195,54 @@ class JobTest(Base):
         self.assertEqual(len([j for j in q.jobs if j.state in jobs.ACTIVE]), 1)
         self.assertTrue(wait(lambda: len(finished) == 3, 20))
         self.assertEqual(len(os.listdir(self.dest)), 3)
+
+    def ffprobe(self, path):
+        import subprocess
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name",
+                            "-of", "json", path], capture_output=True, text=True)
+        return json.loads(r.stdout)
+
+    def live_job(self, url, wait_s=2.5, **opts):
+        done = threading.Event()
+        job = jobs.Job(url, "x", self.dest, ytdlp.Options(live=True, **opts))
+        job.on_done = lambda j: done.set()
+        job.start()
+        time.sleep(wait_s)
+        return job, done
+
+    def test_live_stop_builds_mp4(self):
+        job, done = self.live_job("https://example.test/watch?v=live")
+        self.assertTrue(job.progress.downloaded > 0 and job.recorded > 1)
+        job.stop_recording()
+        self.assertTrue(done.wait(30))
+        self.assertEqual(job.state, jobs.DONE, job.error)
+        self.assertEqual([os.path.basename(f) for f in job.files], ["Chant en direct 2026-11-29 10:00.mp4"])
+        info = self.ffprobe(job.files[0])
+        self.assertGreater(float(info["format"]["duration"]), 1.0)
+        self.assertEqual(sorted(s["codec_type"] for s in info["streams"]), ["audio", "video"])
+        self.assertEqual(os.listdir(self.dest), [os.path.basename(job.files[0])])     # dossier caché retiré
+
+    def test_live_stop_audio_mp3(self):
+        job, done = self.live_job("https://example.test/watch?v=live", kind="audio", audio_format="mp3")
+        job.stop_recording()
+        self.assertTrue(done.wait(30))
+        self.assertEqual(job.state, jobs.DONE, job.error)
+        self.assertTrue(job.files[0].endswith(".mp3"))
+        info = self.ffprobe(job.files[0])
+        self.assertEqual([s["codec_name"] for s in info["streams"]], ["mp3"])
+
+    def test_live_that_ends_alone(self):
+        job, done = self.live_job("https://example.test/watch?v=liveend", wait_s=0, kind="audio", audio_format="m4a")
+        self.assertTrue(done.wait(30))
+        self.assertEqual(job.state, jobs.DONE, job.error)
+        self.assertTrue(job.files[0].endswith(".m4a"))
+
+    def test_live_cancel_keeps_nothing(self):
+        job, done = self.live_job("https://example.test/watch?v=live", wait_s=1.5)
+        job.cancel()
+        self.assertTrue(done.wait(30))
+        self.assertEqual(job.state, jobs.CANCELLED)
+        self.assertEqual(os.listdir(self.dest), [])
 
     def test_sweep(self):
         os.makedirs(os.path.join(self.dest, ".phemios-old"))

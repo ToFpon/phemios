@@ -11,7 +11,8 @@ import re
 import sys
 import time
 
-TITLES = {"aurore": "L'aurore aux doigts de rose", "chant": "Le chant de Phémios", "mer": "La mer vineuse",
+TITLES = {"liveend": "Le direct qui finit", "upcoming": "Le direct de demain", "live": "Chant en direct",
+          "aurore": "L'aurore aux doigts de rose", "chant": "Le chant de Phémios", "mer": "La mer vineuse",
           "slow2": "Le chant de Phémios", "slow": "Une très longue épopée", "fail": "Un chant interrompu"}
 
 
@@ -36,6 +37,10 @@ def title_of(i):
 
 def video_json(url):
     i = vid(url)
+    if "live" in i or "upcoming" in i:
+        return {"_type": "video", "id": i, "title": title_of(i) + " 2026-11-29 10:00", "uploader": "Aède d'Ithaque",
+                "is_live": "live" in i, "live_status": "is_upcoming" if "upcoming" in i else "is_live",
+                "webpage_url": url, "extractor_key": "Example", "thumbnail": thumb(i)}
     return {"_type": "video", "id": i, "title": title_of(i), "uploader": "Aède d'Ithaque", "duration": 245,
             "webpage_url": url, "extractor_key": "Example", "thumbnail": thumb(i)}
 
@@ -69,6 +74,8 @@ def main(argv):
         return 0
     work = argv[argv.index("-P") + 1]
     i = vid(url)
+    if "--hls-use-mpegts" in argv:
+        return record_live(work, i)
     audio = "-x" in argv
     ext = argv[argv.index("--audio-format") + 1] if audio else "mp4"
     delay = 0.4 if "slow" in i else float(os.environ.get("FAKE_YTDLP_DELAY", "0.02"))
@@ -91,6 +98,26 @@ def main(argv):
     with open(os.path.join(work, "reste.webp"), "wb") as fh:          # fichier intermédiaire, jamais rangé
         fh.write(b"x")
     print("PHEMIOS-FILE " + path, flush=True)
+    return 0
+
+
+def record_live(work, i):
+    """Faux direct : le VRAI ffmpeg écrit du MPEG-TS (sous le nom en .mp4, comme yt-dlp) jusqu'à SIGINT ; « liveend »
+    : le direct finit tout seul après 2 s."""
+    import signal
+    import subprocess
+    out = os.path.join(work, video_json(f"https://x/?v={i}")["title"] + ".mp4")
+    cmd = ["ffmpeg", "-nostdin", "-loglevel", "error", "-re", "-f", "lavfi", "-i", "testsrc=size=160x90:rate=10",
+           "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100"]
+    if "liveend" in i:
+        cmd += ["-t", "2"]
+    cmd += ["-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", "-flush_packets", "1", "-f", "mpegts", out]
+    signal.signal(signal.SIGINT, signal.SIG_IGN)            # comme yt-dlp : attendre que ffmpeg ferme le fichier
+    p = subprocess.Popen(cmd, preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
+    code = p.wait()
+    if code != 0 and "liveend" not in i:
+        print("ERROR: Interrupted by user", flush=True)
+        return 1
     return 0
 
 

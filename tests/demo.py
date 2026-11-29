@@ -11,7 +11,7 @@ import threading
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAKE = os.path.join(HERE, "fake_ytdlp.py")
 COLORS = {"aurore": ("#f6b26b", "#c2577a"), "chant": ("#8f5b34", "#3d2416"), "mer": ("#1c71d8", "#0b3b6e"),
-          "slow": ("#26a269", "#0f4f2f"), "fail": ("#c01c28", "#5c0a10")}
+          "slow": ("#26a269", "#0f4f2f"), "fail": ("#c01c28", "#5c0a10"), "live": ("#e01b24", "#3d0a0d")}
 
 
 def make(thumbs: bool = False, home: str = "", own: bool = False) -> str:
