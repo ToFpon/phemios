@@ -1,3 +1,11 @@
+phemios (0.3.1~noble1) noble; urgency=medium
+
+  * Onglet yt-dlp : liens vers les projets yt-dlp et deno.
+  * Mise à jour de yt-dlp : journal sous le bouton (téléchargements,
+    empreintes SHA-256, emplacement, erreurs).
+
+ -- Tof <nourpon@gmail.com>  Mon, 30 Nov 2026 16:38:03 +0000
+
 phemios (0.3.0~noble1) noble; urgency=medium
 
   * Enregistrer un direct à partir du clic et l'arrêter quand on veut :
