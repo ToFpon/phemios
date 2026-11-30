@@ -1,2 +1,3 @@
 /* Mise en page seulement : les couleurs viennent du thème GTK du système. */
 picture.phemios-thumb { border-radius: 8px; }
+.terminal-view { font-family: monospace; font-size: 0.9em; }

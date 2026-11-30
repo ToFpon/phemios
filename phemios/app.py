@@ -107,8 +107,9 @@ class PhemiosApp(Adw.Application):
 
     # ---------------------------------------------------------------- yt-dlp
 
-    def update_tools(self, parent=None, quiet: bool = False, done=None):
-        """Installe / met à jour yt-dlp (notre copie), et deno s'il n'y a aucun moteur JavaScript. Dans un fil."""
+    def update_tools(self, parent=None, quiet: bool = False, done=None, log=None):
+        """Installe / met à jour yt-dlp (notre copie), et deno s'il n'y a aucun moteur JavaScript. Dans un fil.
+        `log(texte)` (journal des Préférences) est appelé DEPUIS LE FIL : à l'appelant de repasser par idle_add."""
         if self._updating:
             return
         self._updating = True
@@ -118,10 +119,19 @@ class PhemiosApp(Adw.Application):
             toast(parent, tr("Mise à jour de yt-dlp…"))
 
         def work():
-            v = updater.install_ytdlp()
-            deno = ""
-            if not ytdlp.js_runtime()[0]:
-                deno = updater.install_deno()
+            try:
+                v = updater.install_ytdlp(log=log)
+                deno = ""
+                if not ytdlp.js_runtime()[0]:
+                    if log is not None:
+                        log("\n" + tr("Aucun moteur JavaScript : installation de deno") + "\n")
+                    deno = updater.install_deno(log=log)
+            except Exception as e:
+                if log is not None:
+                    log("\n" + tr("Erreur : {msg}").format(msg=e) + "\n")
+                raise
+            if log is not None:
+                log("\n" + tr("Terminé.") + "\n")
             return v, deno
 
         def finished(res, err):

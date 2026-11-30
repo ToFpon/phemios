@@ -28,6 +28,7 @@ from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
 from phemios import features  # noqa: E402
 from phemios.app import PhemiosApp  # noqa: E402
 from phemios.backend import jobs as jb, ytdlp  # noqa: E402
+from phemios.i18n import tr  # noqa: E402
 from phemios.settings import settings  # noqa: E402
 from phemios.ui import window as uiw  # noqa: E402
 
@@ -308,6 +309,45 @@ def fenetres(win):
     yield Wait(1.0)
     check(set(p.feature_rows) == {f.id for f in features.FEATURES}, "préférences : fonctionnalités")
     check("2026.11.23" in p.version_row.get_subtitle(), "préférences : version de yt-dlp")
+    intro = p.intro_label.get_label()
+    check('href="https://github.com/yt-dlp/yt-dlp"' in intro and 'href="https://deno.com"' in intro,
+          "préférences : liens vers yt-dlp et deno")
+    check(not p.log_scroll.get_visible(), "journal de la mise à jour caché avant de cliquer")
+    from phemios.backend import updater
+    saved = updater.install_ytdlp, updater.install_deno
+
+    def fake_install(log=None, **_kw):
+        log("GET https://example.test/yt-dlp\n")
+        return "2099.12.31"
+
+    def fake_deno(log=None, **_kw):
+        log("GET https://example.test/deno.zip\n")
+        return "/x/deno"
+    updater.install_ytdlp, updater.install_deno = fake_install, fake_deno
+    try:
+        p.update_button.emit("clicked")
+        yield Wait(5, until=lambda: p.update_button.get_sensitive())
+        yield Wait(0.2)
+    finally:
+        updater.install_ytdlp, updater.install_deno = saved
+    text = p.log_text()
+    check(p.log_scroll.get_visible() and "GET https://example.test/yt-dlp" in text and text.rstrip().endswith(
+        tr("Terminé.")), "mise à jour : journal affiché sous le bouton")
+
+    def failing(log=None, **_kw):
+        log("GET https://example.test/yt-dlp\n")
+        raise updater.UpdateError("checksum mismatch")
+    updater.install_ytdlp = failing
+    try:
+        p.update_button.emit("clicked")
+        yield Wait(5, until=lambda: p.update_button.get_sensitive())
+        yield Wait(0.2)
+    finally:
+        updater.install_ytdlp = saved[0]
+    check("checksum mismatch" in p.log_text(), "mise à jour ratée : erreur dans le journal")
+    for w in Gtk.Window.list_toplevels():
+        if isinstance(w, Adw.MessageDialog) and w.get_visible():
+            w.close()
     p.close()
     win.activate_action("win.show-help-overlay", None)
     yield Wait(0.5)

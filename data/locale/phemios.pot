@@ -7,27 +7,27 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: phemios/app.py:180
+#: phemios/app.py:190
 msgid "Les fermer les arrête ; les fichiers commencés ne sont pas gardés."
 msgstr ""
 
-#: phemios/app.py:182
+#: phemios/app.py:192
 msgid "Les enregistrements en direct sont arrêtés et gardés (Phémios finit de construire leurs fichiers avant de quitter) ; les autres téléchargements sont arrêtés, sans rien garder."
 msgstr ""
 
-#: phemios/app.py:184
+#: phemios/app.py:194
 msgid "Des téléchargements sont en cours"
 msgstr ""
 
-#: phemios/app.py:223
+#: phemios/app.py:233
 msgid "Moteur"
 msgstr ""
 
-#: phemios/app.py:225
+#: phemios/app.py:235
 msgid "Remerciements"
 msgstr ""
 
-#: phemios/app.py:227
+#: phemios/app.py:237
 msgid "yt-dlp est un logiciel libre (Unlicense). Téléchargez seulement ce que vous avez le droit de garder."
 msgstr ""
 
@@ -43,28 +43,60 @@ msgstr ""
 msgid "Téléchargement en cours"
 msgstr ""
 
-#: phemios/app.py:118
+#: phemios/app.py:119
 msgid "Mise à jour de yt-dlp…"
 msgstr ""
 
-#: phemios/app.py:221
+#: phemios/app.py:231
 msgid "Télécharger l'audio et la vidéo des sites"
 msgstr ""
 
-#: phemios/app.py:138
+#: phemios/app.py:148
 msgid "Mise à jour impossible"
 msgstr ""
 
-#: phemios/app.py:185
+#: phemios/app.py:195
 msgid "Continuer"
 msgstr ""
 
-#: phemios/app.py:185
+#: phemios/app.py:195
 msgid "Arrêter et fermer"
 msgstr ""
 
-#: phemios/app.py:140
+#: phemios/app.py:134
+msgid "Terminé."
+msgstr ""
+
+#: phemios/app.py:127
+msgid "Aucun moteur JavaScript : installation de deno"
+msgstr ""
+
+#: phemios/app.py:150
 msgid "yt-dlp {v} installé"
+msgstr ""
+
+#: phemios/app.py:131
+msgid "Erreur : {msg}"
+msgstr ""
+
+#: phemios/backend/updater.py:109
+msgid "Empreinte vérifiée ✓"
+msgstr ""
+
+#: phemios/backend/updater.py:105
+msgid "SHA-256 attendu : {sum}"
+msgstr ""
+
+#: phemios/backend/updater.py:106
+msgid "SHA-256 obtenu : {sum}"
+msgstr ""
+
+#: phemios/backend/updater.py:124
+msgid "Installé : {path}"
+msgstr ""
+
+#: phemios/backend/updater.py:76
+msgid "{size} reçus"
 msgstr ""
 
 #: phemios/features.py:28
@@ -139,159 +171,159 @@ msgstr ""
 msgid "{0} h {1:02d}"
 msgstr ""
 
-#: phemios/ui/preferences.py:67
+#: phemios/ui/preferences.py:75
 msgid "Style"
 msgstr ""
 
-#: phemios/ui/preferences.py:90
+#: phemios/ui/preferences.py:98
 msgid "Téléchargements simultanés"
 msgstr ""
 
-#: phemios/ui/preferences.py:125
+#: phemios/ui/preferences.py:141
 msgid "Version"
 msgstr ""
 
-#: phemios/ui/preferences.py:129
+#: phemios/ui/preferences.py:145
 msgid "Moteur JavaScript"
 msgstr ""
 
-#: phemios/ui/preferences.py:201
+#: phemios/ui/preferences.py:240
 msgid "Ou créez le favori vous-même, avec ce code comme adresse"
 msgstr ""
 
-#: phemios/ui/preferences.py:56 phemios/ui/shortcuts.py:25 phemios/ui/window.py:222
+#: phemios/ui/preferences.py:64 phemios/ui/shortcuts.py:25 phemios/ui/window.py:222
 msgid "Préférences"
 msgstr ""
 
-#: phemios/ui/preferences.py:65
+#: phemios/ui/preferences.py:73
 msgid "Général"
 msgstr ""
 
-#: phemios/ui/preferences.py:66
+#: phemios/ui/preferences.py:74
 msgid "Apparence"
 msgstr ""
 
-#: phemios/ui/preferences.py:67 phemios/ui/preferences.py:72
+#: phemios/ui/preferences.py:75 phemios/ui/preferences.py:80
 msgid "Comme le système"
 msgstr ""
 
-#: phemios/ui/preferences.py:67
+#: phemios/ui/preferences.py:75
 msgid "Clair"
 msgstr ""
 
-#: phemios/ui/preferences.py:67
+#: phemios/ui/preferences.py:75
 msgid "Sombre"
 msgstr ""
 
-#: phemios/ui/preferences.py:72
+#: phemios/ui/preferences.py:80
 msgid "Langue"
 msgstr ""
 
-#: phemios/ui/preferences.py:73
+#: phemios/ui/preferences.py:81
 msgid "Appliquée au prochain démarrage"
 msgstr ""
 
-#: phemios/ui/preferences.py:76 phemios/ui/shortcuts.py:18 phemios/ui/window.py:327
+#: phemios/ui/preferences.py:84 phemios/ui/shortcuts.py:18 phemios/ui/window.py:327
 msgid "Téléchargements"
 msgstr ""
 
-#: phemios/ui/preferences.py:78
+#: phemios/ui/preferences.py:86
 msgid "Dossier des vidéos"
 msgstr ""
 
-#: phemios/ui/preferences.py:79
+#: phemios/ui/preferences.py:87
 msgid "Dossier de la musique"
 msgstr ""
 
-#: phemios/ui/preferences.py:94
+#: phemios/ui/preferences.py:102
 msgid "Cookies du navigateur"
 msgstr ""
 
-#: phemios/ui/preferences.py:97
+#: phemios/ui/preferences.py:105
 msgid "Pour les vidéos qui demandent d'être connecté (âge, abonnés) : yt-dlp lit la session de ce navigateur"
 msgstr ""
 
-#: phemios/ui/preferences.py:104 phemios/ui/preferences.py:85 phemios/ui/window.py:311 phemios/ui/window.py:514
+#: phemios/ui/preferences.py:112 phemios/ui/preferences.py:93 phemios/ui/window.py:311 phemios/ui/window.py:514
 msgid "Choisir le dossier"
 msgstr ""
 
-#: phemios/ui/preferences.py:120
-msgid "Phémios télécharge avec yt-dlp. Les sites changent souvent : une version de quelques semaines peut ne plus marcher. Phémios peut garder sa propre copie à jour (dans votre dossier personnel, sans droits d'administrateur)."
-msgstr ""
-
-#: phemios/ui/preferences.py:155
+#: phemios/ui/preferences.py:192
 msgid "copie de Phémios"
 msgstr ""
 
-#: phemios/ui/preferences.py:158
+#: phemios/ui/preferences.py:195
 msgid "Aucun : YouTube demande deno ; il sera installé avec la mise à jour"
 msgstr ""
 
-#: phemios/ui/preferences.py:159
+#: phemios/ui/preferences.py:196
 msgid "Installer yt-dlp"
 msgstr ""
 
-#: phemios/ui/preferences.py:159
+#: phemios/ui/preferences.py:196
 msgid "Mettre à jour yt-dlp"
 msgstr ""
 
-#: phemios/ui/preferences.py:176
+#: phemios/ui/preferences.py:215
 msgid "Navigateur"
 msgstr ""
 
-#: phemios/ui/preferences.py:178
+#: phemios/ui/preferences.py:217
 msgid "Télécharger depuis le navigateur"
 msgstr ""
 
-#: phemios/ui/preferences.py:179
+#: phemios/ui/preferences.py:218
 msgid "1. Affichez la barre des favoris de votre navigateur (Ctrl+Maj+B).\n2. Glissez-y le bouton ci-dessous.\n3. Sur la page d'une vidéo ou d'une musique, cliquez ce favori : la première fois, autorisez le navigateur à ouvrir Phémios (cochez « toujours »)."
 msgstr ""
 
-#: phemios/ui/preferences.py:185
+#: phemios/ui/preferences.py:224
 msgid "Glissez ce bouton dans la barre des favoris"
 msgstr ""
 
-#: phemios/ui/preferences.py:204
+#: phemios/ui/preferences.py:243
 msgid "Copier"
 msgstr ""
 
-#: phemios/ui/preferences.py:214
+#: phemios/ui/preferences.py:253
 msgid "Phémios n'est pas installé"
 msgstr ""
 
-#: phemios/ui/preferences.py:215
+#: phemios/ui/preferences.py:254
 msgid "Le favori ouvre Phémios par des liens « phemios:// », que seul le paquet installé déclare (lancé depuis les sources, le navigateur ne le trouvera pas)"
 msgstr ""
 
-#: phemios/ui/preferences.py:223
+#: phemios/ui/preferences.py:262
 msgid "Fonctionnalités"
 msgstr ""
 
-#: phemios/ui/preferences.py:225
+#: phemios/ui/preferences.py:264
 msgid "Chaque fonctionnalité s'active ou se coupe tout de suite, sans redémarrer Phémios"
 msgstr ""
 
-#: phemios/ui/preferences.py:95
+#: phemios/ui/preferences.py:103
 msgid "Aucun"
 msgstr ""
 
-#: phemios/ui/preferences.py:148
+#: phemios/ui/preferences.py:185
 msgid "Pas installé"
 msgstr ""
 
-#: phemios/ui/preferences.py:188 phemios/ui/preferences.py:193
+#: phemios/ui/preferences.py:227 phemios/ui/preferences.py:232
 msgid "Télécharger avec Phémios"
 msgstr ""
 
-#: phemios/ui/preferences.py:190
+#: phemios/ui/preferences.py:229
 msgid "Glissez-le dans la barre des favoris de votre navigateur"
 msgstr ""
 
-#: phemios/ui/preferences.py:147
+#: phemios/ui/preferences.py:130
+msgid "Phémios télécharge avec {ytdlp}. Les sites changent souvent : une version de quelques semaines peut ne plus marcher. Phémios peut garder sa propre copie à jour (dans votre dossier personnel, sans droits d'administrateur). Pour YouTube, il faut aussi {deno}, un moteur JavaScript : il est installé avec, s'il manque."
+msgstr ""
+
+#: phemios/ui/preferences.py:184
 msgid "{v} (copie de Phémios)"
 msgstr ""
 
-#: phemios/ui/preferences.py:147
+#: phemios/ui/preferences.py:184
 msgid "{v} (installé sur le système)"
 msgstr ""
 

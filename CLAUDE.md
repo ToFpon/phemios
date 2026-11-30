@@ -74,6 +74,12 @@ dialogues, tests, paquet ; reprise d'Éos). Idée de Tof (demandée d'abord dans
   file (`JobRow`), bandeau si yt-dlp ou le moteur JavaScript manque. `ui/thumbs.py` : miniatures dans un fil, cache.
   `ui/preferences.py` : Général (thème, langue, dossiers, simultanés, cookies du navigateur), yt-dlp (version, moteur
   JavaScript, Installer / Mettre à jour), Fonctionnalités.
+  Onglet yt-dlp (retours d'un utilisateur allemand) : liens vers les sites de yt-dlp et de deno dans le texte
+  d'en-tête (Gtk.Label à balisage, `link`) ; journal façon terminal sous le bouton (comme l'installateur .deb
+  d'Odysseus), caché jusqu'au premier clic : `updater.install_*(log=)` écrit chaque GET (et la redirection de
+  « latest » : la vraie version), l'avancement des gros fichiers, la taille reçue, les SHA-256 attendue / obtenue,
+  le chemin posé, `yt-dlp --version` ; `app.update_tools(log=)` ajoute l'erreur ou « Terminé. » (appelé depuis le
+  fil → idle_add dans `PreferencesWindow._log`). Capture : `--prefs=ytdlp --update-log`.
 
 ## Tests
 

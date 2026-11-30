@@ -1,7 +1,7 @@
 """Capture de la fenêtre sur la session de démonstration (tests/demo.py : faux yt-dlp, miniatures locales), sous Xvfb :
 
     xvfb-run -a -s "-screen 0 1400x1000x24" python3.12 tools/screenshot.py SORTIE.png [--dark] [--size=LxH]
-        [--card=video|audio|playlist|live] [--record] [--queue] [--empty] [--prefs=general|ytdlp|features] [--delay=MS]
+        [--card=video|audio|playlist|live] [--record] [--queue] [--empty] [--prefs=general|ytdlp|features] [--update-log] [--delay=MS]
 """
 
 import os
@@ -88,8 +88,28 @@ def ready(win):
         p.set_visible_page_name(opts["prefs"])
         p.present()
         app._shot_target = p
+        if "update-log" in opts:                # journal d'une mise à jour (vraie suite d'appels, faux réseau)
+            p.log_scroll.set_visible(True)
+            p._log(update_sample(p))
     GLib.timeout_add(int(opts.get("delay", "2500")), shoot, win)
     return False
+
+
+def update_sample(p) -> str:
+    from phemios.backend import updater
+    from phemios.i18n import tr
+    base, home = "https://github.com/yt-dlp/yt-dlp/releases", "/home/tof/.local/share/phemios/bin"
+    digest = "8a1f0c3e9d6b47f25e0a1c9b3d7f64e2a5c8b0d1e4f7a3c6b9d2e5f8a1b4c7d0"
+    lines = [f"GET {base}/latest/download/SHA2-256SUMS\n", f"  → {base}/download/2026.11.23/SHA2-256SUMS\n",
+             "  " + tr("{size} reçus").format(size=updater._size(2900)) + "\n",
+             f"GET {base}/latest/download/yt-dlp\n", f"  → {base}/download/2026.11.23/yt-dlp\n",
+             "  10 % 20 % 30 % 40 % 50 % 60 % 70 % 80 % 90 % 100 %\n",
+             "  " + tr("{size} reçus").format(size=updater._size(3_201_000)) + "\n",
+             tr("SHA-256 attendu : {sum}").format(sum=digest) + "\n",
+             tr("SHA-256 obtenu : {sum}").format(sum=digest) + "\n", "  " + tr("Empreinte vérifiée ✓") + "\n",
+             tr("Installé : {path}").format(path=home + "/yt-dlp") + "\n", "$ yt-dlp --version\n2026.11.23\n",
+             "\n" + tr("Terminé.") + "\n"]
+    return "".join(lines)
 
 
 def start(_a, win):

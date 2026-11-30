@@ -28,6 +28,14 @@ def bookmark_content(title: str) -> Gdk.ContentProvider:
     return Gdk.ContentProvider.new_union(providers)
 
 
+YTDLP_SITE = "https://github.com/yt-dlp/yt-dlp"
+DENO_SITE = "https://deno.com"
+
+
+def link(url: str, text: str) -> str:
+    return f'<a href="{GLib.markup_escape_text(url)}">{GLib.markup_escape_text(text)}</a>'
+
+
 def toast_in(prefs: Adw.PreferencesWindow, text: str):
     t = Adw.Toast.new(text)
     t.set_use_markup(False)
@@ -116,10 +124,18 @@ class PreferencesWindow(Adw.PreferencesWindow):
 
     def _ytdlp(self) -> Adw.PreferencesPage:
         page = Adw.PreferencesPage(title="yt-dlp", icon_name="software-update-available-symbolic", name="ytdlp")
-        group = Adw.PreferencesGroup(
-            description=tr("Phémios télécharge avec yt-dlp. Les sites changent souvent : une version de quelques "
-                           "semaines peut ne plus marcher. Phémios peut garder sa propre copie à jour (dans votre "
-                           "dossier personnel, sans droits d'administrateur)."))
+        intro = Adw.PreferencesGroup()
+        # Liens vers les projets (demande d'un utilisateur : savoir ce qu'on installe avant de cliquer).
+        self.intro_label = Gtk.Label(
+            label=tr("Phémios télécharge avec {ytdlp}. Les sites changent souvent : une version de quelques semaines "
+                     "peut ne plus marcher. Phémios peut garder sa propre copie à jour (dans votre dossier personnel, "
+                     "sans droits d'administrateur). Pour YouTube, il faut aussi {deno}, un moteur JavaScript : il "
+                     "est installé avec, s'il manque.").format(ytdlp=link(YTDLP_SITE, "yt-dlp"),
+                                                                deno=link(DENO_SITE, "deno")),
+            use_markup=True, wrap=True, xalign=0, css_classes=["dim-label"])
+        intro.add(self.intro_label)
+        page.add(intro)
+        group = Adw.PreferencesGroup()
         self.version_row = Adw.ActionRow()
         self.version_row.set_use_markup(False)
         self.version_row.set_title(tr("Version"))
@@ -135,9 +151,30 @@ class PreferencesWindow(Adw.PreferencesWindow):
         self.spinner = Gtk.Spinner(visible=False)
         box.append(self.spinner)
         group.add(box)
+        # Journal de la mise à jour (comme le terminal de l'installateur .deb d'Odysseus) : ce qui est téléchargé,
+        # d'où, les empreintes, où c'est posé — transparence, et de quoi chercher si ça échoue.
+        self.log_view = Gtk.TextView(editable=False, cursor_visible=False, monospace=True,
+                                     wrap_mode=Gtk.WrapMode.WORD_CHAR, top_margin=8, bottom_margin=8, left_margin=8,
+                                     right_margin=8, css_classes=["terminal-view"])
+        self.log_buf = self.log_view.get_buffer()
+        self.log_scroll = Gtk.ScrolledWindow(child=self.log_view, min_content_height=200, margin_top=12,
+                                             css_classes=["card"], visible=False)
+        group.add(self.log_scroll)
         page.add(group)
         self._refresh()
         return page
+
+    def log_text(self) -> str:
+        return self.log_buf.get_text(self.log_buf.get_start_iter(), self.log_buf.get_end_iter(), False)
+
+    def _log(self, text: str):
+        """Appelé depuis le fil de la mise à jour."""
+        def add():
+            self.log_buf.insert(self.log_buf.get_end_iter(), text)
+            adj = self.log_scroll.get_vadjustment()
+            GLib.idle_add(lambda: (adj.set_value(adj.get_upper()), False)[1])
+            return False
+        GLib.idle_add(add)
 
     def _refresh(self):
         src = ytdlp.source()
@@ -161,6 +198,8 @@ class PreferencesWindow(Adw.PreferencesWindow):
     def _update(self):
         app = Gio.Application.get_default()
         self.update_button.set_sensitive(False)
+        self.log_buf.set_text("")
+        self.log_scroll.set_visible(True)
         self.spinner.set_visible(True)
         self.spinner.start()
 
@@ -169,7 +208,7 @@ class PreferencesWindow(Adw.PreferencesWindow):
             self.spinner.set_visible(False)
             self.update_button.set_sensitive(True)
             self._refresh()
-        app.update_tools(self, done=done)
+        app.update_tools(self, done=done, log=self._log)
 
     def _browser(self) -> Adw.PreferencesPage:
         """Favori « Télécharger avec Phémios » (bookmarklet) : sans extension ni boutique (choix de Tof)."""

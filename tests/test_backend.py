@@ -300,8 +300,15 @@ class UpdaterTest(Base):
         data = self.zipapp()
         self.srv.files = {"/r/download/yt-dlp": data,
                           "/r/download/SHA2-256SUMS": f"{hashlib.sha256(data).hexdigest()}  yt-dlp\n".encode()}
-        self.assertEqual(updater.install_ytdlp(base=self.base), "2099.12.31")
+        lines = []
+        self.assertEqual(updater.install_ytdlp(base=self.base, log=lines.append), "2099.12.31")
         self.assertEqual(ytdlp.source(), "own")
+        text = "".join(lines)
+        digest = hashlib.sha256(data).hexdigest()
+        self.assertIn(f"GET {self.base}/download/yt-dlp\n", text)
+        self.assertEqual(text.count(digest), 2)          # attendue et obtenue
+        self.assertIn(ytdlp.own_ytdlp(), text)
+        self.assertTrue(text.endswith("2099.12.31\n"))
 
     def test_bad_checksum_installs_nothing(self):
         data = self.zipapp()
