@@ -23,6 +23,7 @@ from .common import alert, combo_row, shown, toast  # noqa: E402
 
 QUALITY_LABELS = lambda: [tr("Meilleure"), "4K (2160p)", "1440p", "1080p", "720p", "480p"]   # noqa: E731
 AUDIO_LABELS = ("MP3", "M4A", "Opus")
+MEDIA_EXTS = {"mp4", "mkv", "webm", "mov", "avi", "ts", "mp3", "m4a", "opus", "ogg", "flac", "wav", "aac"}
 
 
 def run_bg(fn: Callable, done: Callable[[object, Optional[Exception]], None]):
@@ -313,11 +314,29 @@ class MainWindow(Adw.ApplicationWindow):
         pick.connect("clicked", lambda *_: self.pick_folder())
         self.dest_row.add_suffix(pick)
         rows.add(self.dest_row)
+        # idée d'un utilisateur allemand : choisir l'emplacement à chaque téléchargement
+        self.ask_row = Adw.SwitchRow(active=settings["ask_location"])
+        self.ask_row.set_use_markup(False)
+        self.ask_row.set_title(tr("Demander où enregistrer"))
+        self.ask_row.connect("notify::active", lambda r, *_: (settings.__setitem__("ask_location", r.get_active()),
+                                                              self._sync_dest()))
+        rows.add(self.ask_row)
         actions = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER)
         self.download_button = Gtk.Button(css_classes=["pill", "suggested-action"])
         self.download_button.connect("clicked", lambda *_: self.download())
         actions.append(self.download_button)
         self.card.append(actions)
+        # éléments d'une liste de lecture, à cocher (idée du même utilisateur)
+        self.entries_group = Adw.PreferencesGroup(title=tr("Éléments"), visible=False)
+        bulk = Gtk.Box(spacing=6)
+        for label, on in ((tr("Tout cocher"), True), (tr("Tout décocher"), False)):
+            b = Gtk.Button(label=label, css_classes=["flat"], valign=Gtk.Align.CENTER)
+            b.connect("clicked", lambda _b, on=on: self.check_all(on))
+            bulk.append(b)
+        self.entries_group.set_header_suffix(bulk)
+        self.entry_rows: list[tuple[Adw.ActionRow, Gtk.CheckButton, ytdlp.Info]] = []
+        self._bulk = False
+        self.card.append(self.entries_group)
         for t in (self.video_toggle, self.audio_toggle):          # les deux : l'ordre des signaux du groupe varie
             t.connect("toggled", lambda b, *_: b.get_active() and self._kind_changed())
         (self.audio_toggle if settings["kind"] == "audio" else self.video_toggle).set_active(True)
@@ -401,12 +420,53 @@ class MainWindow(Adw.ApplicationWindow):
         if self.info is not None and self.info.playlist:
             folder = os.path.join(folder, folder_name(self.info.title))
         self.dest_row.set_subtitle(shown(folder))
-        n = len(self.info.entries) if self.info is not None and self.info.playlist else 1
+        if settings["ask_location"]:
+            self.dest_row.set_subtitle(tr("Demandé au moment de télécharger"))
+            self.ask_row.set_subtitle(tr("Le nom et le dossier de chaque fichier ; le dossier pour une liste "
+                                         "de lecture"))
+        else:
+            self.ask_row.set_subtitle(tr("Sinon, le dossier ci-dessus"))
+        n = len(self.chosen()) if self.info is not None and self.info.playlist else 1
+        if self.info is not None and self.info.playlist:
+            self.download_button.set_sensitive(n > 0)
         if self.info is not None and self.info.live:
             self.download_button.set_label("⏺ " + tr("Enregistrer"))
         else:
             self.download_button.set_label(tr("Télécharger") if n == 1
                                            else tr("Télécharger les {n} éléments").format(n=n))
+
+    # ---------------------------------------------------------------- éléments d'une liste
+
+    def _fill_entries(self, info: ytdlp.Info):
+        for row, _check, _it in self.entry_rows:
+            self.entries_group.remove(row)
+        self.entry_rows = []
+        self.entries_group.set_visible(info.playlist and bool(info.entries))
+        if not info.playlist:
+            return
+        for n, it in enumerate(info.entries, 1):
+            row = Adw.ActionRow()
+            row.set_use_markup(False)
+            row.set_title(shown(it.title) or it.url)
+            row.set_subtitle(" · ".join(x for x in (str(n), fmt.duration(it.duration) if it.duration else "",
+                                                    shown(it.uploader)) if x))
+            check = Gtk.CheckButton(active=True, valign=Gtk.Align.CENTER)
+            check.connect("toggled", lambda *_: self._bulk or self._sync_dest())
+            row.add_prefix(check)
+            row.set_activatable_widget(check)
+            self.entries_group.add(row)
+            self.entry_rows.append((row, check, it))
+
+    def chosen(self) -> list:
+        """Éléments cochés de la liste de lecture, dans son ordre."""
+        return [it for _row, check, it in self.entry_rows if check.get_active()]
+
+    def check_all(self, on: bool):
+        self._bulk = True
+        for _row, check, _it in self.entry_rows:
+            check.set_active(on)
+        self._bulk = False
+        self._sync_dest()
 
     # ---------------------------------------------------------------- lien
 
@@ -490,13 +550,14 @@ class MainWindow(Adw.ApplicationWindow):
             sub = " · ".join(x for x in (shown(info.uploader), fmt.duration(info.duration) if info.duration else "",
                                          shown(info.extractor)) if x)
         self.card_sub.set_label(sub)
+        self._fill_entries(info)
         self.card_thumb.set_visible(False)
         self.card_icon.set_visible(True)
         thumbs.load(info.thumbnail, self._card_thumb)
         self.card.set_visible(True)
         self._kind_changed()
         self.sync()
-        self.download_button.set_sensitive(not info.playlist or bool(info.entries))
+        self.download_button.set_sensitive(not info.playlist or bool(self.chosen()))
         self.download_button.grab_focus()
 
     def _card_thumb(self, tex):
@@ -507,6 +568,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def forget_info(self):
         self.info = None
+        self._fill_entries(ytdlp.Info(url=""))
         self.card.set_visible(False)
         self.sync()
 
@@ -542,12 +604,66 @@ class MainWindow(Adw.ApplicationWindow):
         dest = user_dir(opts.kind)
         if info.playlist:
             dest = os.path.join(dest, folder_name(info.title))
-            items = info.entries
+            items = self.chosen()
         else:
             items = [info]
+        if not items:
+            return
+        if not settings["ask_location"]:
+            self._enqueue(items, dest, opts)
+        elif len(items) == 1:
+            self._ask_file(items, dest, opts)
+        else:
+            self._ask_folder(items, dest, opts)
+
+    def _ask_file(self, items, dest, opts):
+        """Un fichier : « Enregistrer sous » (nom et dossier). L'extension est celle que yt-dlp produira ;
+        si on en tape une autre, le nom est gardé et l'extension réelle remplace la sienne."""
+        it = items[0]
+        ext = opts.audio_format if opts.kind == "audio" else "mp4"
+        d = Gtk.FileDialog(title=tr("Enregistrer sous"), modal=True)
+        d.set_initial_folder(Gio.File.new_for_path(os.path.dirname(dest) if self.info.playlist else dest))
+        d.set_initial_name(folder_name(it.title or "video") + "." + ext)
+
+        def done(dialog, res):
+            try:
+                f = dialog.save_finish(res)
+            except GLib.Error:
+                return
+            path = f.get_path() if f is not None else None
+            if path:
+                self.saved_as(items, opts, path)
+        d.save(self, None, done)
+
+    def saved_as(self, items, opts, path: str):
+        folder, base = os.path.split(path)
+        stem, e = os.path.splitext(base)
+        if e.lower().lstrip(".") not in MEDIA_EXTS:
+            stem = base                                 # « Le film » ou « v1.2 » : nom entier gardé
+        stem = stem.strip() or folder_name(items[0].title or "video")
+        self._enqueue(items, folder, opts, name=stem, replace=path if os.path.isfile(path) else "")
+
+    def _ask_folder(self, items, dest, opts):
+        """Plusieurs éléments : un seul dossier demandé (pas une fenêtre par fichier)."""
+        d = Gtk.FileDialog(title=tr("Choisir le dossier"), modal=True)
+        start = dest if os.path.isdir(dest) else os.path.dirname(dest)
+        d.set_initial_folder(Gio.File.new_for_path(start))
+
+        def done(dialog, res):
+            try:
+                f = dialog.select_folder_finish(res)
+            except GLib.Error:
+                return
+            if f is not None and f.get_path():
+                self._enqueue(items, f.get_path(), opts)
+        d.select_folder(self, None, done)
+
+    def _enqueue(self, items, dest, opts, name="", replace=""):
+        info = self.info
+        thumb = info.thumbnail if info is not None else ""
         for it in items:
-            self.queue.add(jb.Job(it.url, it.title, dest, opts, thumbnail=it.thumbnail or info.thumbnail,
-                                  uploader=it.uploader, duration=it.duration))
+            self.queue.add(jb.Job(it.url, it.title, dest, opts, thumbnail=it.thumbnail or thumb,
+                                  uploader=it.uploader, duration=it.duration, name=name, replace=replace))
         self.url_row.set_text("")
         self.forget_info()
         toast(self, ntr("Téléchargement lancé", "{n} téléchargements lancés", len(items)).format(n=len(items)))
@@ -555,7 +671,8 @@ class MainWindow(Adw.ApplicationWindow):
     def retry(self, job: jb.Job):
         self.forget(job)
         self.queue.add(jb.Job(job.url, job.title, job.dest, job.opts, thumbnail=job.thumbnail,
-                              uploader=job.uploader, duration=job.duration))
+                              uploader=job.uploader, duration=job.duration, name=job.name,
+                              replace=job.replace))
 
     def forget(self, job: jb.Job):
         with self.queue.lock:

@@ -51,6 +51,22 @@ def place_new(src: str, folder: str) -> str:
     raise OSError("no free name")
 
 
+def place_named(src: str, folder: str, stem: str, chosen: str = "") -> str:
+    """Nom choisi dans « Enregistrer sous » : « stem » + l'extension du fichier fait (yt-dlp décide mp4 / mkv).
+    Remplace seulement le fichier que l'utilisateur a confirmé vouloir remplacer (`chosen`, même chemin) ;
+    sinon jamais d'écrasement (« nom (2).ext »)."""
+    ext = os.path.splitext(src)[1]
+    named = os.path.join(os.path.dirname(src), stem + ext)
+    if named != src:
+        os.rename(src, named)
+    target = os.path.join(folder, stem + ext)
+    if chosen and os.path.abspath(target) == os.path.abspath(chosen) and os.path.isfile(chosen) \
+            and not os.path.islink(chosen):
+        os.replace(named, target)
+        return target
+    return place_new(named, folder)
+
+
 def sweep_workdirs(folders: list[str], older_than: float = 86400):
     """Dossiers de travail laissés par un arrêt brutal (> 1 jour) : retirés au démarrage."""
     now = time.time()
@@ -71,8 +87,10 @@ def sweep_workdirs(folders: list[str], older_than: float = 86400):
 
 class Job:
     def __init__(self, url: str, title: str, dest: str, opts: ytdlp.Options, thumbnail: str = "",
-                 uploader: str = "", duration: float = 0.0):
+                 uploader: str = "", duration: float = 0.0, name: str = "", replace: str = ""):
         self.id = next(_ids)
+        self.name = name                # nom choisi (« Enregistrer sous »), sans extension ; "" = titre
+        self.replace = replace          # fichier existant dont le remplacement a été confirmé
         self.url, self.title, self.dest, self.opts = url, title, dest, opts
         self.thumbnail, self.uploader, self.duration = thumbnail, uploader, duration
         self.state = WAITING
@@ -196,7 +214,7 @@ class Job:
         try:
             for path in printed:
                 if os.path.isfile(path) and os.path.dirname(os.path.abspath(path)) == os.path.abspath(self.workdir):
-                    self.files.append(place_new(path, self.dest))
+                    self.files.append(self._place(path))
         except OSError as e:
             self._cleanup()
             self._finish(ERROR, str(e))
@@ -221,13 +239,18 @@ class Job:
         try:
             os.makedirs(out_dir, exist_ok=True)
             out = ytdlp.build_recording(src, self.opts, os.path.join(out_dir, stem))
-            self.files.append(place_new(out, self.dest))
+            self.files.append(self._place(out))
         except (OSError, ytdlp.YtdlpError) as e:
             self._cleanup()
             self._finish(ERROR, str(e))
             return
         self._cleanup()
         self._finish(DONE)
+
+    def _place(self, path: str) -> str:
+        if self.name and not self.files:                # le fichier principal ; d'éventuels autres gardent leur nom
+            return place_named(path, self.dest, self.name, self.replace)
+        return place_new(path, self.dest)
 
     def stop_recording(self):
         """Direct : arrêt PROPRE (SIGINT, comme Ctrl+C : ffmpeg ferme le fichier), puis construction du fichier."""

@@ -81,6 +81,15 @@ dialogues, tests, paquet ; reprise d'Éos). Idée de Tof (demandée d'abord dans
   le chemin posé, `yt-dlp --version` ; `app.update_tools(log=)` ajoute l'erreur ou « Terminé. » (appelé depuis le
   fil → idle_add dans `PreferencesWindow._log`). Capture : `--prefs=ytdlp --update-log`.
 
+- Liste de lecture (retours de l'utilisateur allemand) : éléments listés SOUS le bouton, à cocher (`entries_group`,
+  `entry_rows`, « Tout cocher / Tout décocher », clic sur la ligne = case) ; seuls les cochés partent (`chosen`),
+  bouton « Télécharger les N éléments » à jour, grisé à 0. « Demander où enregistrer » (ligne de la fiche, réglage
+  `ask_location`, coupé par défaut) : un fichier → « Enregistrer sous » (`_ask_file` / `saved_as`) ; plusieurs →
+  UN dossier demandé (`_ask_folder`, pas 40 fenêtres). Nom choisi = `Job.name` (sans extension : yt-dlp décide
+  mp4 / mkv, l'extension tapée est remplacée par la vraie), rangé par `jobs.place_named` ; remplacement seulement
+  du fichier confirmé dans la fenêtre (`Job.replace`, même chemin), sinon « nom (2) ». Testé : `test_chosen_name`,
+  `liste_de_lecture` / `demander_ou_enregistrer` d'ui_smoke.
+
 ## Tests
 
 ```sh
@@ -117,3 +126,4 @@ Argos doré, Éos aurore) ; version dans la pastille et l'accroche ; aucune lign
 2. FAIT et publié en 0.2.0 (validé par Tof) : favori « Télécharger avec Phémios » (phemios://).
 3. FAIT et publié en 0.3.0 (validé par Tof) : enregistrer un direct, l'arrêter, fichier construit.
 4. FAIT et publié en 0.3.1 (validé par Tof) : liens vers yt-dlp / deno, journal de la mise à jour.
+5. FAIT (à essayer chez Tof) : éléments d'une liste de lecture à cocher, « Demander où enregistrer ».

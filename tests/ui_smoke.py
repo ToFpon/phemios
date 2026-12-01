@@ -148,6 +148,15 @@ def liste_de_lecture(win):
     yield Wait(5, until=lambda: win.card.get_visible())
     check("3" in win.card_sub.get_label() and "3" in win.download_button.get_label(),
           "liste de lecture : 3 éléments")
+    check(win.entries_group.get_visible() and [r.get_title() for r, _c, _i in win.entry_rows]
+          == ["L'aurore aux doigts de rose", "Le chant de Phémios", "La mer vineuse"], "éléments listés")
+    win.check_all(False)
+    check(not win.download_button.get_sensitive(), "rien de coché : bouton grisé")
+    win.check_all(True)
+    win.entry_rows[1][0].activate()
+    yield Wait(0.1)
+    check(not win.entry_rows[1][1].get_active() and "2" in win.download_button.get_label(),
+          f"un élément décoché (clic sur la ligne) : {win.download_button.get_label()}")
     win.video_toggle.set_active(True)
     settings["parallel"] = 1
     yield Wait(0.1)
@@ -156,14 +165,49 @@ def liste_de_lecture(win):
     win.download()
     yield Wait(0.3)
     running = [j for j in app.queue.jobs[n0:] if j.state in jb.ACTIVE]
-    check(len(app.queue.jobs) - n0 == 3 and len(running) <= 1, "3 téléchargements, un à la fois (réglage)")
+    check(len(app.queue.jobs) - n0 == 2 and len(running) <= 1, "2 téléchargements, un à la fois (réglage)")
     yield Wait(15, until=lambda: all(j.state == jb.DONE for j in app.queue.jobs[n0:]))
     folder = os.path.join(VIDEOS, "Chants de l'Odyssée")
-    check(sorted(os.listdir(folder)) == ["L'aurore aux doigts de rose.mp4", "La mer vineuse.mp4",
-                                         "Le chant de Phémios.mp4"], "vidéos rangées, sans fichiers intermédiaires")
+    check(sorted(os.listdir(folder)) == ["L'aurore aux doigts de rose.mp4", "La mer vineuse.mp4"],
+          f"vidéos cochées rangées, sans fichiers intermédiaires : {os.listdir(folder)}")
     args = calls()[-1]
     check("--ignore-config" in args and "-x" not in args, "yt-dlp lancé sans la config de l'utilisateur")
     settings["parallel"] = 2
+    check(not win.entries_group.get_visible() and not win.entry_rows, "liste vidée avec la fiche")
+
+
+@step
+def demander_ou_enregistrer(win):
+    asked = []
+    orig = (win._ask_file, win._ask_folder)
+    win._ask_file = lambda items, dest, opts: asked.append(("file", len(items), opts))
+    win._ask_folder = lambda items, dest, opts: asked.append(("folder", len(items), opts))
+    win.url_row.set_text("https://example.test/watch?v=mer")
+    win.analyse()
+    yield Wait(5, until=lambda: win.card.get_visible())
+    win.ask_row.set_active(True)
+    yield Wait(0.1)
+    check(settings["ask_location"] and win.dest_row.get_subtitle() != VIDEOS, "option retenue, dossier « demandé »")
+    win.download()
+    check(asked and asked[-1][:2] == ("file", 1), "une vidéo : « Enregistrer sous »")
+    target = os.path.join(os.path.dirname(VIDEOS), "Ailleurs")
+    os.makedirs(target, exist_ok=True)
+    n0 = len(app.queue.jobs)
+    win.saved_as([win.info], asked[-1][2], os.path.join(target, "Ma mer.mkv"))
+    yield Wait(8, until=lambda: len(app.queue.jobs) > n0 and app.queue.jobs[-1].state == jb.DONE)
+    check(os.listdir(target) == ["Ma mer.mp4"], f"nom choisi, extension réelle : {os.listdir(target)}")
+    win.url_row.set_text("https://example.test/playlist")
+    win.analyse()
+    yield Wait(5, until=lambda: win.card.get_visible())
+    win.download()
+    check(asked[-1][:2] == ("folder", 3), "liste de lecture : un seul dossier demandé")
+    win.entry_rows[0][1].set_active(False)
+    win.entry_rows[1][1].set_active(False)
+    win.download()
+    check(asked[-1][:2] == ("file", 1), "un seul élément coché : « Enregistrer sous »")
+    win.forget_info()
+    win.ask_row.set_active(False)
+    win._ask_file, win._ask_folder = orig
 
 
 @step

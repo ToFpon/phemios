@@ -191,7 +191,7 @@ msgstr ""
 msgid "Ou créez le favori vous-même, avec ce code comme adresse"
 msgstr ""
 
-#: phemios/ui/preferences.py:64 phemios/ui/shortcuts.py:25 phemios/ui/window.py:222
+#: phemios/ui/preferences.py:64 phemios/ui/shortcuts.py:25 phemios/ui/window.py:223
 msgid "Préférences"
 msgstr ""
 
@@ -223,7 +223,7 @@ msgstr ""
 msgid "Appliquée au prochain démarrage"
 msgstr ""
 
-#: phemios/ui/preferences.py:84 phemios/ui/shortcuts.py:18 phemios/ui/window.py:327
+#: phemios/ui/preferences.py:84 phemios/ui/shortcuts.py:18 phemios/ui/window.py:346
 msgid "Téléchargements"
 msgstr ""
 
@@ -243,7 +243,7 @@ msgstr ""
 msgid "Pour les vidéos qui demandent d'être connecté (âge, abonnés) : yt-dlp lit la session de ce navigateur"
 msgstr ""
 
-#: phemios/ui/preferences.py:112 phemios/ui/preferences.py:93 phemios/ui/window.py:311 phemios/ui/window.py:514
+#: phemios/ui/preferences.py:112 phemios/ui/preferences.py:93 phemios/ui/window.py:312 phemios/ui/window.py:576
 msgid "Choisir le dossier"
 msgstr ""
 
@@ -347,7 +347,7 @@ msgstr ""
 msgid "Oublier le lien analysé"
 msgstr ""
 
-#: phemios/ui/shortcuts.py:26 phemios/ui/window.py:223
+#: phemios/ui/shortcuts.py:26 phemios/ui/window.py:224
 msgid "Raccourcis clavier"
 msgstr ""
 
@@ -363,230 +363,262 @@ msgstr ""
 msgid "Meilleure"
 msgstr ""
 
-#: phemios/ui/window.py:50
+#: phemios/ui/window.py:51
 msgid "Liste de lecture"
 msgstr ""
 
-#: phemios/ui/window.py:69
+#: phemios/ui/window.py:70
 msgid "yt-dlp n'est pas installé : Préférences → yt-dlp → Installer"
 msgstr ""
 
-#: phemios/ui/window.py:71
+#: phemios/ui/window.py:72
 msgid "Rien n'a été enregistré : arrêté avant que le direct arrive"
 msgstr ""
 
-#: phemios/ui/window.py:73
+#: phemios/ui/window.py:74
 msgid "Le site ne répond pas"
 msgstr ""
 
-#: phemios/ui/window.py:79
+#: phemios/ui/window.py:80
 msgid "Ce site n'est pas pris en charge par yt-dlp"
 msgstr ""
 
-#: phemios/ui/window.py:111 phemios/ui/window.py:181
+#: phemios/ui/window.py:112 phemios/ui/window.py:182
 msgid "Mettre en pause"
 msgstr ""
 
-#: phemios/ui/window.py:112
+#: phemios/ui/window.py:113
 msgid "Arrêter l'enregistrement et garder la vidéo"
 msgstr ""
 
-#: phemios/ui/window.py:114
+#: phemios/ui/window.py:115
 msgid "Annuler le téléchargement"
 msgstr ""
 
-#: phemios/ui/window.py:117
+#: phemios/ui/window.py:118
 msgid "Ouvrir"
 msgstr ""
 
-#: phemios/ui/window.py:118
+#: phemios/ui/window.py:119
 msgid "Afficher dans le dossier"
 msgstr ""
 
-#: phemios/ui/window.py:119
+#: phemios/ui/window.py:120
 msgid "Réessayer"
 msgstr ""
 
-#: phemios/ui/window.py:120
+#: phemios/ui/window.py:121
 msgid "Retirer de la liste"
 msgstr ""
 
-#: phemios/ui/window.py:142
+#: phemios/ui/window.py:143
 msgid "En attente"
 msgstr ""
 
-#: phemios/ui/window.py:224
+#: phemios/ui/window.py:225
 msgid "À propos de Phémios"
 msgstr ""
 
-#: phemios/ui/window.py:281 phemios/ui/window.py:408
+#: phemios/ui/window.py:282 phemios/ui/window.py:435
 msgid "Télécharger"
 msgstr ""
 
-#: phemios/ui/window.py:289
+#: phemios/ui/window.py:290
 msgid "Qualité"
 msgstr ""
 
-#: phemios/ui/window.py:295
+#: phemios/ui/window.py:296
 msgid "Format"
 msgstr ""
 
-#: phemios/ui/window.py:298
+#: phemios/ui/window.py:299
 msgid "MP3 : lu partout ; M4A et Opus : meilleure qualité pour la même taille"
 msgstr ""
 
-#: phemios/ui/window.py:304
+#: phemios/ui/window.py:305
 msgid "Sous-titres"
 msgstr ""
 
-#: phemios/ui/window.py:305
+#: phemios/ui/window.py:306
 msgid "Ceux du site dans votre langue et en anglais, intégrés à la vidéo"
 msgstr ""
 
-#: phemios/ui/window.py:310
+#: phemios/ui/window.py:311
 msgid "Dossier"
 msgstr ""
 
-#: phemios/ui/window.py:76
+#: phemios/ui/window.py:320
+msgid "Demander où enregistrer"
+msgstr ""
+
+#: phemios/ui/window.py:77
 msgid "Le site demande d'être connecté : choisissez votre navigateur dans Préférences → Téléchargements → Cookies"
 msgstr ""
 
-#: phemios/ui/window.py:116
+#: phemios/ui/window.py:117
 msgid "Annuler (l'enregistrement n'est pas gardé)"
 msgstr ""
 
-#: phemios/ui/window.py:181
+#: phemios/ui/window.py:182
 msgid "Reprendre"
 msgstr ""
 
-#: phemios/ui/window.py:227
+#: phemios/ui/window.py:228
 msgid "Retirer les terminés"
 msgstr ""
 
-#: phemios/ui/window.py:243
+#: phemios/ui/window.py:244
 msgid "Lien d'une vidéo, d'une musique ou d'une liste de lecture"
 msgstr ""
 
-#: phemios/ui/window.py:248
+#: phemios/ui/window.py:249
 msgid "Coller"
 msgstr ""
 
-#: phemios/ui/window.py:252
+#: phemios/ui/window.py:253
 msgid "Analyser"
 msgstr ""
 
-#: phemios/ui/window.py:283
+#: phemios/ui/window.py:284
 msgid "Vidéo"
 msgstr ""
 
-#: phemios/ui/window.py:284
+#: phemios/ui/window.py:285
 msgid "Audio seul"
 msgstr ""
 
-#: phemios/ui/window.py:331
-msgid "Collez un lien"
+#: phemios/ui/window.py:330
+msgid "Éléments"
 msgstr ""
 
 #: phemios/ui/window.py:332
+msgid "Tout cocher"
+msgstr ""
+
+#: phemios/ui/window.py:332
+msgid "Tout décocher"
+msgstr ""
+
+#: phemios/ui/window.py:350
+msgid "Collez un lien"
+msgstr ""
+
+#: phemios/ui/window.py:351
 msgid "Une vidéo, une musique ou une liste de lecture : YouTube, PeerTube, Vimeo, SoundCloud, Bandcamp et des centaines d'autres sites. Vous pouvez aussi glisser le lien ici."
 msgstr ""
 
-#: phemios/ui/window.py:376
+#: phemios/ui/window.py:395
 msgid "yt-dlp n'est pas installé : Phémios en a besoin pour télécharger"
 msgstr ""
 
-#: phemios/ui/window.py:377 phemios/ui/window.py:381
+#: phemios/ui/window.py:396 phemios/ui/window.py:400
 msgid "Installer"
 msgstr ""
 
-#: phemios/ui/window.py:423
+#: phemios/ui/window.py:424
+msgid "Demandé au moment de télécharger"
+msgstr ""
+
+#: phemios/ui/window.py:425
+msgid "Le nom et le dossier de chaque fichier ; le dossier pour une liste de lecture"
+msgstr ""
+
+#: phemios/ui/window.py:428
+msgid "Sinon, le dossier ci-dessus"
+msgstr ""
+
+#: phemios/ui/window.py:483
 msgid "Le presse-papiers ne contient pas de lien"
 msgstr ""
 
-#: phemios/ui/window.py:452
+#: phemios/ui/window.py:512
 msgid "Ce n'est pas un lien (il commence par https://)"
 msgstr ""
 
-#: phemios/ui/window.py:144
+#: phemios/ui/window.py:624
+msgid "Enregistrer sous"
+msgstr ""
+
+#: phemios/ui/window.py:145
 msgid "Arrêt et construction du fichier…"
 msgstr ""
 
-#: phemios/ui/window.py:226
+#: phemios/ui/window.py:227
 msgid "Menu principal"
 msgstr ""
 
-#: phemios/ui/window.py:380
+#: phemios/ui/window.py:399
 msgid "YouTube demande deno, un moteur JavaScript, pour marcher correctement"
 msgstr ""
 
-#: phemios/ui/window.py:406
+#: phemios/ui/window.py:433
 msgid "Enregistrer"
 msgstr ""
 
-#: phemios/ui/window.py:471
+#: phemios/ui/window.py:531
 msgid "Impossible de lire ce lien"
 msgstr ""
 
-#: phemios/ui/window.py:474
+#: phemios/ui/window.py:534
 msgid "Ce direct n'a pas encore commencé"
 msgstr ""
 
-#: phemios/ui/window.py:475
+#: phemios/ui/window.py:535
 msgid "Revenez quand il aura commencé : Phémios l'enregistrera à partir de ce moment."
 msgstr ""
 
-#: phemios/ui/window.py:484
+#: phemios/ui/window.py:544
 msgid "Liste de lecture · {n} élément"
 msgid_plural "Liste de lecture · {n} éléments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: phemios/ui/window.py:553
+#: phemios/ui/window.py:669
 msgid "Téléchargement lancé"
 msgid_plural "{n} téléchargements lancés"
 msgstr[0] ""
 msgstr[1] ""
 
-#: phemios/ui/window.py:158
+#: phemios/ui/window.py:159
 msgid "Assemblage et conversion…"
 msgstr ""
 
-#: phemios/ui/window.py:145
+#: phemios/ui/window.py:146
 msgid "Enregistrement"
 msgstr ""
 
-#: phemios/ui/window.py:409
+#: phemios/ui/window.py:436
 msgid "Télécharger les {n} éléments"
 msgstr ""
 
-#: phemios/ui/window.py:155
+#: phemios/ui/window.py:156
 msgid "son"
 msgstr ""
 
-#: phemios/ui/window.py:155
+#: phemios/ui/window.py:156
 msgid "vidéo"
 msgstr ""
 
-#: phemios/ui/window.py:160
+#: phemios/ui/window.py:161
 msgid "En pause"
 msgstr ""
 
-#: phemios/ui/window.py:488
+#: phemios/ui/window.py:548
 msgid "enregistré à partir du clic, jusqu'à « Arrêter »"
 msgstr ""
 
-#: phemios/ui/window.py:153
+#: phemios/ui/window.py:154
 msgid "encore {0}"
 msgstr ""
 
-#: phemios/ui/window.py:162
+#: phemios/ui/window.py:163
 msgid "Terminé"
 msgstr ""
 
-#: phemios/ui/window.py:166
+#: phemios/ui/window.py:167
 msgid "Annulé"
 msgstr ""
 
-#: phemios/ui/window.py:487
+#: phemios/ui/window.py:547
 msgid "En direct"
 msgstr ""

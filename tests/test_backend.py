@@ -163,6 +163,33 @@ class JobTest(Base):
         with open(os.path.join(self.dest, "L'aurore aux doigts de rose.mp3")) as fh:
             self.assertEqual(fh.read(), "mien")
 
+    def run_named(self, name, replace="", **opts):
+        done = threading.Event()
+        job = jobs.Job("https://example.test/watch?v=aurore", "x", self.dest, ytdlp.Options(**opts),
+                       name=name, replace=replace)
+        job.on_done = lambda j: done.set()
+        job.start()
+        self.assertTrue(done.wait(15))
+        return job
+
+    def test_chosen_name(self):
+        """« Enregistrer sous » : le nom choisi, l'extension du fichier fait ; jamais d'écrasement non confirmé."""
+        os.makedirs(self.dest)
+        mine = os.path.join(self.dest, "Matin.mp4")
+        with open(mine, "w") as fh:
+            fh.write("mien")
+        job = self.run_named("Matin")
+        self.assertEqual(os.path.basename(job.files[0]), "Matin (2).mp4")
+        with open(mine) as fh:
+            self.assertEqual(fh.read(), "mien")
+        job = self.run_named("Matin", replace=mine)            # remplacement confirmé dans la fenêtre
+        self.assertEqual(job.files, [mine])
+        self.assertGreater(os.path.getsize(mine), 4)
+        job = self.run_named("Chant", replace=os.path.join(self.dest, "Chant.mp3"), kind="audio",
+                             audio_format="opus")              # autre extension : pas un remplacement
+        self.assertEqual(os.path.basename(job.files[0]), "Chant.opus")
+        self.assertEqual(sorted(os.listdir(self.dest)), ["Chant.opus", "Matin (2).mp4", "Matin.mp4"])
+
     def test_failure_leaves_nothing(self):
         job = self.run_job("https://example.test/watch?v=fail")
         self.assertEqual(job.state, jobs.ERROR)

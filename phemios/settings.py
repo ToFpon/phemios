@@ -23,6 +23,7 @@ DEFAULTS: dict[str, Any] = {
     "subtitles": False,             # sous-titres (langue de l'interface + anglais) intégrés à la vidéo
     "video_dir": "",                # "" = Vidéos de xdg-user-dirs
     "audio_dir": "",                # "" = Musique de xdg-user-dirs
+    "ask_location": False,          # « Demander où enregistrer » (idée d'un utilisateur allemand)
     "parallel": 2,                  # téléchargements simultanés
     "cookies_browser": "",          # "" ou firefox, chromium, chrome, brave, vivaldi… (--cookies-from-browser)
     "last_update_check": 0.0,       # dernière vérification automatique de yt-dlp (horodatage)
