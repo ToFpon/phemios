@@ -8,7 +8,8 @@ music. Built on [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 - **Paste or drag a link** (YouTube, PeerTube, Vimeo, SoundCloud, Bandcamp and hundreds of other websites): title,
   thumbnail and duration first.
 - **Video** up to 4K, with subtitles in your language, or **audio only** in MP3, M4A or Opus, with tags and cover.
-- **Playlists** downloaded item by item into their own folder.
+- **Playlists** downloaded item by item into their own folder; tick the items you want.
+- **Ask where to save** (optional): a Save As dialog for each file, a folder for a playlist.
 - **Live streams recorded**: “Record”, then “Stop” when you like; Phémios builds the MP4 (or the audio) right away.
 - **Download queue** with progress, pause, cancel and retry; finished files never overwrite yours (“Title (2).mp4”).
 - **From the browser**, without any extension: drag the “Download with Phémios” button (Preferences → Browser)
@@ -51,7 +52,8 @@ ou seulement la musique. Avec [yt-dlp](https://github.com/yt-dlp/yt-dlp).
   titre, miniature et durée d'abord.
 - **Vidéo** jusqu'en 4K, avec les sous-titres dans votre langue, ou **audio seul** en MP3, M4A ou Opus, avec
   étiquettes et pochette.
-- **Listes de lecture** téléchargées élément par élément, dans leur propre dossier.
+- **Listes de lecture** téléchargées élément par élément, dans leur propre dossier ; on coche ceux qu'on veut.
+- **Demander où enregistrer** (au choix) : « Enregistrer sous » pour chaque fichier, un dossier pour une liste.
 - **Directs enregistrés** : « Enregistrer », puis « Arrêter » quand vous voulez ; Phémios construit aussitôt le MP4
   (ou l'audio).
 - **File de téléchargements** avec progression, pause, annulation et nouvel essai ; un fichier fini n'écrase jamais

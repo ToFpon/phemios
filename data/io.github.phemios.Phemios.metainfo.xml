@@ -73,6 +73,14 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.0" date="2026-12-01">
+      <description>
+        <ul>
+          <li>Playlists: their items are listed, each with a checkbox; only the checked ones are downloaded</li>
+          <li>New "Ask where to save" option: a Save As dialog for one file, a folder for several</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.1" date="2026-11-30">
       <description>
         <ul>

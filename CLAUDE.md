@@ -126,4 +126,4 @@ Argos doré, Éos aurore) ; version dans la pastille et l'accroche ; aucune lign
 2. FAIT et publié en 0.2.0 (validé par Tof) : favori « Télécharger avec Phémios » (phemios://).
 3. FAIT et publié en 0.3.0 (validé par Tof) : enregistrer un direct, l'arrêter, fichier construit.
 4. FAIT et publié en 0.3.1 (validé par Tof) : liens vers yt-dlp / deno, journal de la mise à jour.
-5. FAIT (à essayer chez Tof) : éléments d'une liste de lecture à cocher, « Demander où enregistrer ».
+5. FAIT et publié en 0.4.0 (validé par Tof) : éléments d'une liste de lecture à cocher, « Demander où enregistrer ».

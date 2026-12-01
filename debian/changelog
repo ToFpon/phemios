@@ -1,3 +1,12 @@
+phemios (0.4.0~noble1) noble; urgency=medium
+
+  * Liste de lecture : ses éléments sont listés, chacun avec une case ;
+    seuls les éléments cochés sont téléchargés.
+  * Nouvelle option « Demander où enregistrer » : « Enregistrer sous »
+    pour un fichier, un dossier pour plusieurs éléments.
+
+ -- Tof <nourpon@gmail.com>  Tue, 01 Dec 2026 18:36:50 +0000
+
 phemios (0.3.1~noble1) noble; urgency=medium
 
   * Onglet yt-dlp : liens vers les projets yt-dlp et deno.
