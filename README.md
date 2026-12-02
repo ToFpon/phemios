@@ -16,7 +16,10 @@ music. Built on [yt-dlp](https://github.com/yt-dlp/yt-dlp).
   onto the bookmarks bar, then click it on any video page. Works in Firefox (deb or snap), Chrome, Chromium, Brave…
 - **yt-dlp kept up to date**: websites change often and an old yt-dlp stops working. Phémios can keep its own copy
   (official release, checksum verified) in your home folder, without administrator rights, plus **deno**, the
-  JavaScript engine YouTube now needs. The system's yt-dlp is never touched.
+  JavaScript engine YouTube now needs. The system's yt-dlp is never touched; Preferences → yt-dlp shows a log of
+  each update (downloads, checksums, location).
+- Downloads side by side (1 to 4), a notification at the end, no sleep while downloading, a copied link offered when
+  the window opens, and your browser's cookies for videos that need you to be signed in.
 
 Website: https://tofmicro.pages-perso.free.fr/Phemios/
 
@@ -63,7 +66,11 @@ ou seulement la musique. Avec [yt-dlp](https://github.com/yt-dlp/yt-dlp).
   Chromium, Brave…
 - **yt-dlp tenu à jour** : les sites changent souvent et un vieux yt-dlp ne marche plus. Phémios peut garder sa propre
   copie (version officielle, empreinte vérifiée) dans votre dossier personnel, sans droits d'administrateur, avec
-  **deno**, le moteur JavaScript que YouTube demande désormais. Le yt-dlp du système n'est jamais touché.
+  **deno**, le moteur JavaScript que YouTube demande désormais. Le yt-dlp du système n'est jamais touché ;
+  Préférences → yt-dlp montre le journal de chaque mise à jour (téléchargements, empreintes, emplacement).
+- Téléchargements côte à côte (1 à 4), une notification à la fin, pas de mise en veille pendant un téléchargement,
+  un lien copié proposé à l'ouverture, et les cookies de votre navigateur pour les vidéos qui demandent d'être
+  connecté.
 
 | Audio seul | Depuis le navigateur |
 |---|---|
