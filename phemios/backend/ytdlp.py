@@ -159,17 +159,28 @@ def _info_of(d: dict, fallback_url: str) -> Info:
                 upcoming=d.get("live_status") == "is_upcoming")
 
 
+def _flat(d: dict) -> list:
+    """Éléments d'une liste ; une chaîne YouTube est une liste de listes (Vidéos, Directs, Shorts) : dépliée, sinon
+    chaque onglet passait pour UN élément et partait en entier dans un seul téléchargement."""
+    out = []
+    for e in d.get("entries") or []:
+        if isinstance(e, dict):
+            out += _flat(e) if e.get("entries") else [e]
+    return out
+
+
 def parse_probe(text: str, url: str) -> Info:
     try:
         d = json.loads(text)
     except ValueError:
         raise YtdlpError("bad json") from None
+    if not isinstance(d, dict):
+        raise YtdlpError("bad json")
     if d.get("_type") == "playlist" or "entries" in d:
         info = _info_of(d, url)
         info.url = url
         info.playlist = True
-        info.entries = [_info_of(e, "") for e in d.get("entries") or [] if isinstance(e, dict)]
-        info.entries = [e for e in info.entries if e.url]
+        info.entries = [e for e in map(lambda e: _info_of(e, ""), _flat(d)) if e.url]
         if not info.thumbnail and info.entries:
             info.thumbnail = info.entries[0].thumbnail
         return info
@@ -246,6 +257,7 @@ class Options:
 
 QUALITIES = ("best", "2160", "1440", "1080", "720", "480")
 AUDIO_FORMATS = ("mp3", "m4a", "opus")
+NO_THUMB = ("webm", "avi", "flv", "ogv", "wmv", "3gp", "ts")
 
 
 def download_args(opts: Options, url: str, workdir: str) -> list[str]:
@@ -268,7 +280,10 @@ def download_args(opts: Options, url: str, workdir: str) -> list[str]:
         if fmt in ("mp3", "m4a"):
             args += ["--embed-thumbnail"]
     else:
-        args += ["-f", "bv*+ba/b", "--merge-output-format", "mp4/mkv", "--embed-thumbnail"]
+        args += ["-f", "bv*+ba/b", "--merge-output-format", "mp4/mkv", "--embed-thumbnail",
+                 # fichier unique dans un format sans miniature possible (WebM…) : yt-dlp finissait en erreur et la
+                 # vidéo, entièrement téléchargée, était jetée → rangée en MKV, sans réencodage
+                 "--remux-video", "/".join(f"{e}>mkv" for e in NO_THUMB)]
         if opts.quality in QUALITIES and opts.quality != "best":
             args += ["-S", f"res:{opts.quality}"]
         if opts.subtitles:

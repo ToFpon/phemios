@@ -70,6 +70,12 @@ def place_named(src: str, folder: str, stem: str, chosen: str = "") -> str:
 def sweep_workdirs(folders: list[str], older_than: float = 86400):
     """Dossiers de travail laissés par un arrêt brutal (> 1 jour) : retirés au démarrage."""
     now = time.time()
+    for folder in list(folders):                    # listes de lecture : dans leur propre sous-dossier
+        try:
+            folders = folders + [e.path for e in os.scandir(folder) if e.is_dir(follow_symlinks=False)
+                                 and not e.name.startswith(".")]
+        except OSError:
+            pass
     for folder in folders:
         try:
             names = os.listdir(folder)
@@ -146,6 +152,8 @@ class Job:
             return
         self.state = RUNNING
         self.started = time.monotonic()
+        if self._cancel:                            # annulé pendant le lancement : le signal n'avait personne
+            self._signal(signal.SIGTERM)
         self.on_change(self)
         threading.Thread(target=self._read, daemon=True).start()
         if self.live:
@@ -204,8 +212,8 @@ class Job:
             self._cleanup()
             self._finish(CANCELLED)
             return
-        if self.live and (self._stopping or code == 0):
-            self._build_live()
+        if self.live and (self._stopping or code == 0 or self._has_recording()):
+            self._build_live()                      # coupé par une erreur (réseau) : ce qui est enregistré est gardé
             return
         if code != 0:
             self._cleanup()
@@ -225,6 +233,13 @@ class Job:
             return
         self._finish(DONE)
 
+    def _has_recording(self) -> bool:
+        src = self._recording()
+        try:
+            return bool(src) and os.path.getsize(src) > 0
+        except OSError:
+            return False
+
     def _build_live(self):
         """Direct arrêté (ou fini) : MP4 / audio construit depuis le MPEG-TS, puis rangé."""
         src = self._recording()
@@ -238,9 +253,18 @@ class Job:
         out_dir = os.path.join(self.workdir, ".out")
         try:
             os.makedirs(out_dir, exist_ok=True)
-            out = ytdlp.build_recording(src, self.opts, os.path.join(out_dir, stem))
+            try:
+                out = ytdlp.build_recording(src, self.opts, os.path.join(out_dir, stem))
+            except ytdlp.YtdlpError:                # disque plein… : l'enregistrement brut est gardé, jamais jeté
+                shutil.rmtree(out_dir, ignore_errors=True)
+                out = os.path.join(self.workdir, stem + ".ts")
+                os.rename(src, out)
+            if self._cancel:
+                self._cleanup()
+                self._finish(CANCELLED)
+                return
             self.files.append(self._place(out))
-        except (OSError, ytdlp.YtdlpError) as e:
+        except OSError as e:
             self._cleanup()
             self._finish(ERROR, str(e))
             return
@@ -254,6 +278,8 @@ class Job:
 
     def stop_recording(self):
         """Direct : arrêt PROPRE (SIGINT, comme Ctrl+C : ffmpeg ferme le fichier), puis construction du fichier."""
+        if self.live and self.state == PROCESSING:  # déjà en construction : à garder (cancel_all l'épargne)
+            self._stopping = True
         if not self.live or self.state not in (RUNNING, PAUSED):
             return
         self._stopping = True
@@ -361,6 +387,9 @@ class Queue:
 
     def busy(self) -> bool:
         return any(j.state in (WAITING, RUNNING, PROCESSING) for j in self.jobs)
+
+    def unfinished(self) -> list[Job]:
+        return [j for j in self.jobs if j.state not in FINISHED]
 
     def cancel_all(self):
         """Tout arrête, sauf les directs dont l'arrêt propre est déjà demandé (gardés)."""

@@ -49,7 +49,8 @@ def user_dir(kind: str) -> str:
 def folder_name(title: str) -> str:
     """Nom de dossier pour une liste de lecture : « / » et caractères refusés par FAT remplacés."""
     name = re.sub(r'[/\\:*?"<>|\x00-\x1f]', "_", title).strip(" .") or tr("Liste de lecture")
-    return name[:120]
+    # 180 octets : 120 caractères japonais en font 360, au-delà de ce qu'un nom de fichier peut contenir (255)
+    return name[:120].encode("utf-8", "surrogateescape")[:180].decode("utf-8", "ignore").strip(" .")
 
 
 def clock(seconds: float) -> str:
@@ -553,7 +554,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._fill_entries(info)
         self.card_thumb.set_visible(False)
         self.card_icon.set_visible(True)
-        thumbs.load(info.thumbnail, self._card_thumb)
+        thumbs.load(info.thumbnail, lambda tex: self.info is info and self._card_thumb(tex))
         self.card.set_visible(True)
         self._kind_changed()
         self.sync()
