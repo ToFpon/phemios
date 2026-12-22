@@ -411,7 +411,8 @@ def fenetres(win):
     yield Wait(5, until=lambda: win.card.get_visible())
     win.download()
     yield Wait(0.5)
-    check(app.window_closing(win) is True, "fermer pendant un téléchargement : question")
+    app.queue.jobs[-1].pause()
+    check(app.window_closing(win) is True, "fermer pendant un téléchargement, même en pause : question")
     for w in Gtk.Window.list_toplevels():
         if isinstance(w, Adw.MessageDialog):
             w.response("stop")
@@ -469,6 +470,9 @@ def on_window(_a, w):
 
 app.connect("window-added", on_window)
 app.run([sys.argv[0]])
+left = [f for f in os.listdir(VIDEOS) if f.startswith(".phemios-")]
+if left:
+    errors.append(f"ÉCHEC : dossiers cachés laissés à la fermeture : {left}")
 shutil.rmtree(TMP, ignore_errors=True)
 sys.stderr.flush()
 time.sleep(0.2)

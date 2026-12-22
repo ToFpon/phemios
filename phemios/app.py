@@ -61,6 +61,7 @@ class PhemiosApp(Adw.Application):
         GLib.timeout_add_seconds(20, lambda: (self._auto_update(), False)[1])
 
     def do_activate(self):
+        self._quitting = False              # rouvert pendant qu'un direct finit de se construire
         if self.window is None:
             from .ui.window import MainWindow
             self.window = MainWindow(self)
@@ -156,6 +157,9 @@ class PhemiosApp(Adw.Application):
             return
         if time.time() - float(settings["last_update_check"] or 0) < WEEK:
             return
+        if self.queue.unfinished():         # yt-dlp relit son zip en route : jamais remplacé pendant qu'il tourne
+            GLib.timeout_add_seconds(600, lambda: (self._auto_update(), False)[1])
+            return
         current = ytdlp.version()
         from .ui.window import run_bg
 
@@ -172,8 +176,7 @@ class PhemiosApp(Adw.Application):
 
     def window_closing(self, win) -> bool:
         """Téléchargements en cours : une question avant de les arrêter (True = fermeture retenue)."""
-        if self._quitting or not self.queue.busy():
-            self.queue.cancel_all()
+        if self._quitting or not self.queue.unfinished():       # en pause = pas fini : la question aussi
             self.window = None
             return False
         from .ui.common import alert
@@ -183,9 +186,7 @@ class PhemiosApp(Adw.Application):
         def answer(r):
             if r == "stop":
                 self._quitting = True
-                if lives:
-                    self._finish_lives_then_quit(lives)
-                self.queue.cancel_all()
+                self._stop_all()
                 win.close()
         body = tr("Les fermer les arrête ; les fichiers commencés ne sont pas gardés.")
         if lives:
@@ -196,18 +197,24 @@ class PhemiosApp(Adw.Application):
               default="cancel", destructive="stop", callback=answer)
         return True
 
-    def _finish_lives_then_quit(self, lives):
-        """Fermeture pendant un direct : arrêté PROPREMENT puis construit ; l'application reste en vie jusque-là."""
-        for j in lives:
-            j.stop_recording()
+    def _stop_all(self, then=None):
+        """Directs arrêtés PROPREMENT puis construits, le reste annulé ; l'application reste en vie jusqu'à ce que
+        chacun ait fini et retiré son dossier de travail (`.phemios-*` restait dans Vidéos sinon)."""
+        jobs = self.queue.unfinished()
+        for j in jobs:
+            if j.live and j.state in jb.ACTIVE:
+                j.stop_recording()
+        self.queue.cancel_all()
         self.hold()
 
         def check():
-            if any(j.state not in jb.FINISHED for j in lives):
+            if any(j.state not in jb.FINISHED for j in jobs):
                 return True
             self.release()
+            if then is not None:
+                then()
             return False
-        GLib.timeout_add(300, check)
+        GLib.timeout_add(100, check)
 
     def _quit(self):
         if self.window is not None:
@@ -217,8 +224,7 @@ class PhemiosApp(Adw.Application):
 
     def _quit_now(self):
         self._quitting = True
-        self.queue.cancel_all()
-        self.quit()
+        self._stop_all(self.quit)               # fin de session, Ctrl+C : un direct en cours est gardé
 
     def _prefs(self):
         from .ui.preferences import PreferencesWindow

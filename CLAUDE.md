@@ -90,6 +90,18 @@ dialogues, tests, paquet ; reprise d'Éos). Idée de Tof (demandée d'abord dans
   du fichier confirmé dans la fenêtre (`Job.replace`, même chemin), sinon « nom (2) ». Testé : `test_chosen_name`,
   `liste_de_lecture` / `demander_ou_enregistrer` d'ui_smoke.
 
+## Chasse de décembre 2026 (tests `test_hunt`, ils échouent sur la 0.4.0)
+
+- Direct : ce qui est enregistré n'est JAMAIS jeté — coupé par une erreur (réseau) → construit quand même ; MP4 impossible
+  à construire (disque plein : il faut deux fois la place) → le brut est rangé en « .ts » ; fin de session, Ctrl+C,
+  fermeture → `PhemiosApp._stop_all` (directs arrêtés et construits, le reste annulé, `hold` jusqu'au bout : les
+  dossiers `.phemios-*` restaient sinon dans Vidéos).
+- Fermer avec un téléchargement seulement EN PAUSE : la question est posée aussi (`Queue.unfinished`).
+- `--remux-video` pour les formats sans miniature possible (WebM d'un seul fichier) : yt-dlp finissait en erreur
+  après avoir tout téléchargé, et la vidéo était jetée (vérifié avec le vrai yt-dlp 2026.12.12).
+- Chaîne YouTube : listes de listes dépliées (`ytdlp._flat`). Nom de dossier coupé à 180 OCTETS (titres japonais).
+- yt-dlp jamais remplacé (mise à jour hebdomadaire) pendant qu'il tourne : il relit son zip en route.
+
 ## Tests
 
 ```sh
