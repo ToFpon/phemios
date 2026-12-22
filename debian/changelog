@@ -1,3 +1,14 @@
+phemios (0.4.1~noble1) noble; urgency=medium
+
+  * Enregistrement d'un direct : ce qui est enregistré est toujours
+    gardé, même après une erreur, un disque plein ou une fin de session.
+  * Certaines vidéos WebM étaient téléchargées puis supprimées.
+  * Fermer la fenêtre avec un téléchargement en pause demande d'abord.
+  * Adresse d'une chaîne YouTube : ses vidéos sont listées.
+  * Titres longs en japonais ou en chinois : téléchargement possible.
+
+ -- Tof <nourpon@gmail.com>  Tue, 22 Dec 2026 06:13:19 +0000
+
 phemios (0.4.0~noble1) noble; urgency=medium
 
   * Liste de lecture : ses éléments sont listés, chacun avec une case ;
